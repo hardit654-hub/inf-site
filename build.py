@@ -102,7 +102,7 @@ def rebase(o, folder):
     return o
 # Один курс «ЕГЭ»: все разделы на одной странице, слева — оглавление по номерам заданий.
 # Прогресс каждого раздела хранится под прежним ключом (course-ege-inf-s<номер>), поэтому ответы учеников сохраняются.
-ORDER=['src/1/course.js','src/2/course.js','src/3/course.js','src/17/course.js','src/4/course.js','src/5/course.js','src/7/course.js','src/8/course.js','src/9/course.js','src/10/course.js','src/11/course.js','src/12/course.js','src/13/course.js','src/14/course.js','src/18/course.js','src/19-21/course.js','src/22/course.js','src/6/course.js']
+ORDER=['src/1/course.js','src/2/course.js','src/3/course.js','src/17/course.js','src/4/course.js','src/5/course.js','src/6/course.js','src/7/course.js','src/8/course.js','src/9/course.js','src/10/course.js','src/11/course.js','src/12/course.js','src/13/course.js','src/14/course.js','src/18/course.js','src/19-21/course.js','src/22/course.js']
 secs=[]
 for src in ORDER:
     c=next(x for x in COURSES if x['src']==src); d=load_course(src); s=d['section']
