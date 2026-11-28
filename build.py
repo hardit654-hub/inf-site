@@ -52,6 +52,9 @@ COURSES=[
   dict(src='src/22/course.js', out='site/ege-22/index.html', title='№ 22 · Параллельные процессы',
        og_title='№ 22. Параллельные процессы — курс', url='https://gsvv.ru/inf/ege/', image='https://gsvv.ru/inf/og-course.jpg',
        desc='Параллельные процессы в электронных таблицах: без движения процессов, сдвиг процессов, ВПР.'),
+  dict(src='src/6/course.js', out='site/ege-47/index.html', title='№ 6 · Черепаха', images='6',
+       og_title='№ 6. Черепаха — курс', url='https://gsvv.ru/inf/ege/', image='https://gsvv.ru/inf/og-course.jpg',
+       desc='Исполнитель Черепаха для ЕГЭ по информатике (№ 6): подсчёт точек внутри фигуры, пересечения и объединения, большие фигуры, площади по формулам, исполнитель Чертёжник. 8 уроков, 60 задач с автопроверкой.'),
 ]
 eng=open('src/engine.html').read()
 import os, re as _re
@@ -99,7 +102,7 @@ def rebase(o, folder):
     return o
 # Один курс «ЕГЭ»: все разделы на одной странице, слева — оглавление по номерам заданий.
 # Прогресс каждого раздела хранится под прежним ключом (course-ege-inf-s<номер>), поэтому ответы учеников сохраняются.
-ORDER=['src/1/course.js','src/2/course.js','src/3/course.js','src/17/course.js','src/4/course.js','src/5/course.js','src/7/course.js','src/8/course.js','src/9/course.js','src/10/course.js','src/11/course.js','src/12/course.js','src/13/course.js','src/14/course.js','src/18/course.js','src/19-21/course.js','src/22/course.js']
+ORDER=['src/1/course.js','src/2/course.js','src/3/course.js','src/17/course.js','src/4/course.js','src/5/course.js','src/7/course.js','src/8/course.js','src/9/course.js','src/10/course.js','src/11/course.js','src/12/course.js','src/13/course.js','src/14/course.js','src/18/course.js','src/19-21/course.js','src/22/course.js','src/6/course.js']
 secs=[]
 for src in ORDER:
     c=next(x for x in COURSES if x['src']==src); d=load_course(src); s=d['section']
@@ -114,12 +117,15 @@ desc='Курс ЕГЭ по информатике: '+', '.join(c['title'].split(
 h=eng.replace('{{TITLE}}','ЕГЭ по информатике').replace('{{OG_TITLE}}','ЕГЭ по информатике — курс').replace('{{DESC}}',desc).replace('{{URL}}','https://gsvv.ru/inf/ege/').replace('{{IMAGE}}','https://gsvv.ru/inf/og-course.jpg').replace('{{COURSE_DATA}}','<script>\n'+data.replace('</script>','<\\/script>')+'\n</script>')
 # Картинки разделов: sources/<раздел>/img<раздел>.<урок>.<шаг>-<n>.png (качает fetch.yml) -> site/<папка раздела>/img/ (без «img» в имени)
 for src in ORDER:
-    c=next(x for x in COURSES if x['src']==src); num=load_course(src)['section']['num']; folder='ege' if num==1 else c['out'].split('/')[1]
-    sdir='sources/1' if num==1 else ('sources/2' if num==2 else 'sources/%s'%num)
+    c=next(x for x in COURSES if x['src']==src); num=load_course(src)['section']['num']; folder='ege' if num==1 or c.get('images') else c['out'].split('/')[1]
+    sdir='sources/1' if num==1 else ('sources/2' if num==2 else 'sources/%s'%(c.get('images') or num))
     if not os.path.isdir(sdir): continue
+    pref=c.get('images')        # папка картинок может называться по заданию, а не по num
     for name in sorted(os.listdir(sdir)):
         if num == 2:
             if not _re.match(r'logic2-\d+\.\d+-\d+\.png$', name): continue
+        elif pref:
+            if not _re.match(r'img%s\.\d+\.\d+-\d+\.png$'%pref, name): continue
         elif not _re.match(r'img%s\.\d+\.\d+-\d+\.png$'%num, name): continue
         if num in (1, 2):
             img_1 = 'site/ege/img/%s' % name
