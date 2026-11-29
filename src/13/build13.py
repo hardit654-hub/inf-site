@@ -4,6 +4,23 @@
 Запуск: python3 src/13/build13.py <папка с raw/steps.json и raw/kompege.json>"""
 import json, re, os, sys, shutil, html as H
 from ipaddress import ip_network
+
+
+def is_mask(s):
+    """Маска сети — четыре октета, в двоичной записи сначала единицы, потом нули."""
+    p = s.strip().split('.')
+    if len(p) != 4:
+        return False
+    try:
+        o = [int(x) for x in p]
+    except ValueError:
+        return False
+    if any(not 0 <= x <= 255 for x in o):
+        return False
+    bits = ''.join(format(x, '08b') for x in o)
+    return re.fullmatch(r'1*0*', bits) is not None
+
+
 RAW = sys.argv[1]
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.dirname(HERE))
@@ -72,6 +89,12 @@ def build():
             ok = [y['r'] for y in (s['sub'] or []) if y['st'] == 'correct']
             if s['name'] == 'choice':
                 opts = s['opts']['options']; ans = [i for i, v in enumerate(ok[0]['choices']) if v]
+                # «255.255.0» — обрезанная запись, которую проверяющая система исходного курса считала верной;
+                # маской сети она не является (нет четвёртого октета), поэтому из верных убираем
+                fixed = [i for i in ans if is_mask(opts[i])]
+                if fixed != ans:
+                    print('поправлен ответ', tid, '→', ', '.join(opts[i] for i in fixed))
+                    ans = fixed
                 multi = s['opts']['is_multiple_choice']
                 st = {'type': 'choice', 'blocks': blocks, 'options': opts, 'answer': ans if multi else ans[0]}
                 if multi: st['multi'] = True
