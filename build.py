@@ -43,6 +43,9 @@ COURSES=[
   dict(src='src/14/course.js', out='site/ege-14/index.html', title='№ 14 · Системы счисления в Python',
        og_title='№ 14. Системы счисления — курс', url='https://gsvv.ru/inf/ege/', image='https://gsvv.ru/inf/og-course.jpg',
        desc='Системы счисления для ЕГЭ по информатике (№ 14): неизвестная цифра и кратность, количество и сумма цифр, решение в Python. 6 уроков, 63 задачи с автопроверкой.'),
+  dict(src='src/16/course.js', out='site/ege-48/index.html', title='№ 16 · Решение с помощью рекурсии',
+       og_title='№ 16. Решение с помощью рекурсии — курс', url='https://gsvv.ru/inf/ege/', image='https://gsvv.ru/inf/og-course.jpg',
+       desc='Рекурсия для ЕГЭ по информатике (№ 16): шаблон решения в Python, lru_cache и переполнение стека, стандартные задачи, устное решение. 6 уроков, 59 задач с автопроверкой.'),
   dict(src='src/18/course.js', out='site/ege-18/index.html', title='№ 18 · Динамика в электронных таблицах',
        og_title='№ 18. Динамика в электронных таблицах — курс', url='https://gsvv.ru/inf/ege-18/', image='https://gsvv.ru/inf/og-18.jpg',
        desc='Робот собирает монеты: максимум и минимум, стены, угловые клетки. 3 урока, задачи с файлами и автопроверкой.'),
@@ -102,7 +105,7 @@ def rebase(o, folder):
     return o
 # Один курс «ЕГЭ»: все разделы на одной странице, слева — оглавление по номерам заданий.
 # Прогресс каждого раздела хранится под прежним ключом (course-ege-inf-s<номер>), поэтому ответы учеников сохраняются.
-ORDER=['src/1/course.js','src/2/course.js','src/3/course.js','src/17/course.js','src/4/course.js','src/5/course.js','src/6/course.js','src/7/course.js','src/8/course.js','src/9/course.js','src/10/course.js','src/11/course.js','src/12/course.js','src/13/course.js','src/14/course.js','src/18/course.js','src/19-21/course.js','src/22/course.js']
+ORDER=['src/1/course.js','src/2/course.js','src/3/course.js','src/17/course.js','src/4/course.js','src/5/course.js','src/6/course.js','src/7/course.js','src/8/course.js','src/9/course.js','src/10/course.js','src/11/course.js','src/12/course.js','src/13/course.js','src/14/course.js','src/16/course.js','src/18/course.js','src/19-21/course.js','src/22/course.js']
 secs=[]
 for src in ORDER:
     c=next(x for x in COURSES if x['src']==src); d=load_course(src); s=d['section']
