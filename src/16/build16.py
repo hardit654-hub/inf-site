@@ -112,10 +112,21 @@ def tw(m):
     return '<div class="tw">' + t + "</div>"
 
 
-def fix_signs(t):
-    """«n < 9» превратилось в теги и осталось «n  9»: восстанавливаем знак из исходной разметки."""
-    t = re.sub(r"([A-Za-z])(\s{2,})(\d)", r"\1<\2\3", t)
-    return re.sub(r"([A-Za-z])<( +)(\d)", r"\1<\2\3", t)
+def fix_signs(b):
+    """«n < 9» превратилось в теги и осталось «n  9»: восстанавливаем знак из исходной разметки.
+
+    Правило узкое: одиночная латинская буква, больше одного пробела и число.
+    В кусках кода «n < 10» сохраняется — там разметка не рвёт знак.
+    """
+    v = b["v"]
+    if isinstance(v, list):             # разбор внутри раскрывающегося блока
+        for inner in v:
+            fix_signs(inner)
+        return
+    v = re.sub(r"([A-Za-z])(\s{2,})(\d)", r"\1 < \3", v)
+    if b["t"] != "code":
+        v = re.sub(r"([A-Za-z])<( +)(\d)", r"\1 <\2\3", v)
+    b["v"] = v
 
 
 def to_blocks(h):
@@ -124,11 +135,13 @@ def to_blocks(h):
     h = re.sub(r"<table\b[^>]*>.*?</table>", tw, h, flags=re.S)
     out, pos = [], 0
     for m in re.finditer(r"<details>\s*<summary>(.*?)</summary>(.*?)</details>", h, flags=re.S):
-        out += split_code(fix_signs(h[pos:m.start()]))
+        out += split_code(h[pos:m.start()])
         title = html.unescape(re.sub(r"<[^>]+>", "", m.group(1))).strip()
         out.append({"t": "details", "title": title, "v": split_code(m.group(2))})
         pos = m.end()
-    out += split_code(fix_signs(h[pos:]))
+    out += split_code(h[pos:])
+    for b in out:                       # знак «<» теряется в исходной разметке
+        fix_signs(b)
     return [b for b in out if b["t"] in ("code", "details")
             or re.sub(r"<[^>]+>|\s|&nbsp;", "", b["v"]) or 'class="video"' in b["v"]]
 
