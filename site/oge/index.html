@@ -257,6 +257,26 @@ svg.tree text{fill:var(--ink);font:13px var(--f-mono)}
 .frow input:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px var(--green-soft)}
 .frow input.ok{border-color:var(--green);background:var(--green-soft);color:var(--green-ink)}
 .frow input.bad{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}
+.mtxwrap{overflow-x:auto}
+table.mtx{border-collapse:separate;border-spacing:5px;margin:0 auto}
+table.mtx th{font:600 14px var(--f-mono);color:var(--muted);padding:2px 4px;text-align:center}
+table.mtx th[scope="row"]{color:var(--ink);text-align:right;padding-right:8px}
+table.mtx td{padding:0;text-align:center}
+table.mtx td input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+table.mtx td label{display:grid;place-items:center;width:42px;height:36px;border:1px solid var(--line-strong);border-radius:5px;background:var(--bg);cursor:pointer}
+table.mtx td label.box>span{display:grid;place-items:center;width:16px;height:16px;border-radius:4px;border:1px solid var(--line-strong);background:var(--bg)}
+table.mtx td label.box>span::after{content:"";width:9px;height:5px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg) translate(1px,-1px);opacity:0}
+table.mtx td input:checked+label.box>span{background:var(--green);border-color:var(--green-d)}
+table.mtx td input:checked+label.box>span::after{opacity:1}
+table.mtx td input:focus-visible+label{box-shadow:0 0 0 3px var(--green-soft);border-color:var(--green)}
+table.mtx td.ok label{border-color:var(--green);background:var(--green-soft)}
+table.mtx td.ok label.box>span{background:var(--green);border-color:var(--green-d)}
+table.mtx td.ok label.box>span::after{opacity:1}
+table.mtx td.bad label{border-color:var(--bad);background:var(--bad-soft)}
+table.mtx td.bad.on label.box>span{background:var(--bad);border-color:var(--bad)}
+table.mtx td.bad label.box>span::after{opacity:0}
+table.mtx td.bad.on label.box>span::after{opacity:1}
+table.mtx td input:disabled+label{cursor:default}
 .qact{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .btn{appearance:none;border:0;border-radius:5px;font-weight:500;font-size:16px;padding:10px 20px;cursor:pointer;background:var(--green-d);color:#fff;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
 .btn:hover{background:#45a045}
@@ -720,8 +740,9 @@ function choiceHTML(s,x){
   return h+actions(s,x)+`</div>`;
 }
 function fillHTML(s,x){
+  if(s.matrix)return matrixHTML(s,x);
   const v=x.v||[];
-  let h=`<div class="quiz${x.ok?" ok":x.att&&x.last===false?" bad":""}" id="quiz"><span class="qt">Заполните пропуски</span>`+verdict(x,"Верно!","Есть ошибки — неверные поля подсвечены красным.")+`<div class="fields">`;
+  let h=`<div class="quiz${x.ok?" ok":x.att&&x.last===false?" bad":""}" id="quiz"><span class="qt">${esc(s.qt||"Заполните пропуски")}</span>`+verdict(x,"Верно!","Есть ошибки — неверные поля подсвечены красным.")+`<div class="fields">`;
   s.fields.forEach((f,fi)=>{
     h+=`<div class="frow"><label for="f${fi}_0">${esc(f.label)}</label>`;
     for(let k=0;k<f.n;k++){
@@ -733,6 +754,23 @@ function fillHTML(s,x){
     h+=`</div>`;
   });
   return h+`</div>`+actions(s,x)+`</div>`;
+}
+/* матрица смежности: отметки галочками, строка и столбец — заголовки A… */
+function matrixHTML(s,x){
+  const v=x.v||[],cols=s.matrix;
+  let h=`<div class="quiz${x.ok?" ok":x.att&&x.last===false?" bad":""}" id="quiz"><span class="qt">${esc(s.qt||"Отметьте ячейки")}</span>`+verdict(x,"Верно!","Есть ошибки — неверные ячейки подсвечены красным.")+`<div class="mtxwrap"><table class="mtx"><thead><tr><th></th>${cols.map(c=>`<th scope="col">${esc(c)}</th>`).join("")}</tr></thead><tbody>`;
+  s.fields.forEach((f,fi)=>{
+    h+=`<tr><th scope="row">${esc(f.label)}</th>`;
+    for(let k=0;k<cols.length;k++){
+      const on=(v[fi]||[])[k]==="1";
+      let cls="";if(x.last!=null&&s.answer?.[fi]?.[k]!=null)cls=(on===eqA("1",s.answer[fi][k]))?"ok":"bad";
+      if(x.ok)cls="ok";
+      if(cls)cls+=" on";
+      h+=`<td class="${cls}"><input type="checkbox" id="m${fi}_${k}" data-f="${fi}" data-k="${k}" ${on?"checked":""} ${x.ok?"disabled":""} aria-label="${esc(f.label)}, столбец ${esc(cols[k])}"><label for="m${fi}_${k}" class="box"><span></span></label></td>`;
+    }
+    h+=`</tr>`;
+  });
+  return h+`</tbody></table></div>`+actions(s,x)+`</div>`;
 }
 function matchHTML(s,x){
   const v=x.v||[];
@@ -776,6 +814,10 @@ function wire(s,x){
     document.querySelectorAll('input[name="optm"]').forEach(r=>r.onchange=()=>{x.v=[...document.querySelectorAll('input[name="optm"]:checked')].map(c=>+c.value);x.last=null;save()});
   }else if(s.type==="match"){
     document.querySelectorAll(".mrow select").forEach(sl=>sl.onchange=()=>{x.v=x.v||[];x.v[sl.dataset.i]=sl.value===""?null:+sl.value;sl.classList.remove("ok","bad");x.last=null;save()});
+  }else if(s.matrix){
+    document.querySelectorAll(".mtx input").forEach(cb=>{
+      cb.onchange=()=>{x.v=x.v||[];(x.v[cb.dataset.f]=x.v[cb.dataset.f]||[])[cb.dataset.k]=cb.checked?"1":"";cb.closest("td").classList.remove("ok","bad");x.last=null;save()};
+    });
   }else{
     document.querySelectorAll(".frow input").forEach(inp=>{
       inp.oninput=()=>{x.v=x.v||[];(x.v[inp.dataset.f]=x.v[inp.dataset.f]||[])[inp.dataset.k]=inp.value;inp.classList.remove("ok","bad");save()};
@@ -797,6 +839,12 @@ function submit(s,x){
     const v=x.v||[];
     if(s.items.some((_,i)=>v[i]==null)){flash("Выберите пару для каждой строки");return}
     good=s.items.every((_,i)=>+v[i]===s.answer[i]);
+  }else if(s.matrix){
+    const v=x.v||[];
+    if(s.fields.every((f,fi)=>[...Array(s.matrix.length)].every((_,k)=>!(v[fi]||[])[k]))){
+      if(!confirm("Снять все галочки будет считаться ответом. Отправить пустую матрицу?"))return;
+    }
+    good=s.fields.every((f,fi)=>[...Array(s.matrix.length)].every((_,k)=>eqA((v[fi]||[])[k]==="1"?"1":"0",s.answer?.[fi]?.[k])));
   }else{
     const v=x.v||[];
     const empty=s.fields.every((f,fi)=>[...Array(f.n)].every((_,k)=>!((v[fi]||[])[k]||"").trim()));
