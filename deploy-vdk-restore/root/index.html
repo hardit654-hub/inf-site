@@ -81,6 +81,15 @@
     }
     .rule { width:54px; height:2px; margin:11px auto 0; background:var(--gold); opacity:.75; }
     .hero .day { margin:7px 0 0; font-size:14px; color:var(--gold-soft); letter-spacing:.4px; }
+    .hero .day.past { color:#fff; font-weight:700; }
+    .pick { margin:8px 0 0; display:flex; justify-content:center; align-items:center; gap:10px; flex-wrap:wrap; position:relative; }
+    .pick-btn, .pick-reset {
+      font:inherit; font-size:13px; color:var(--gold-soft); background:rgba(255,255,255,.08);
+      border:1px solid var(--gold-soft); border-radius:14px; padding:5px 13px; cursor:pointer;
+    }
+    .pick-reset { background:var(--gold); border-color:var(--gold); color:#2a2200; font-weight:700; }
+    .pick-reset[hidden] { display:none; }
+    #pickDate { position:absolute; left:50%; top:0; width:1px; height:100%; opacity:0; pointer-events:none; }
     /* Номер сборки под шапкой не показываем — он не нужен учителю.
        Узнать его можно касанием герба: появится всплывающая подсказка. */
     .sync {
@@ -236,6 +245,11 @@
   </h1>
   <div class="rule"></div>
   <p class="day" id="dayName"></p>
+  <div class="pick" id="pick">
+    <button type="button" class="pick-btn" id="pickBtn">Другой день</button>
+    <input type="date" id="pickDate" aria-label="Дата нарушений">
+    <button type="button" class="pick-reset" id="pickReset" hidden>вернуть сегодня</button>
+  </div>
 </div>
 
 <main>
@@ -276,6 +290,8 @@
   // Ни то, ни другое не мешает работать: форма очищается сразу, а обмен
   // с хранилищем идёт в фоне и виден только строчкой в шапке.
   var DATA = null, KEY = '', SENDING = 0, LOADING = false, LOADED_DAY = '';
+  // Выбранный учителем день (гггг-мм-дд). Пусто — сегодня, как и раньше.
+  var PICKED = '';
   var $ = function (id) { return document.getElementById(id); };
   var $list = $('list'), $banner = $('banner'), $counter = $('counter'),
       $save = $('save'), $toast = $('toast'), $foot = $('foot'), $sync = $('sync'),
@@ -419,7 +435,7 @@
         'она заканчивается на <b>?k=gsvv…</b>');
     }
 
-    bind();
+    bind(); initPicker();
     // Версию прячем с глаз, но оставляем под рукой: касание герба покажет её.
     $('crest').addEventListener('click', function () { toast('сборка ' + BUILD); });
     updateGuard();
@@ -529,16 +545,24 @@
     blank(); render();
     SENDING++; syncNote();
 
-    apiSave({ key: KEY, students: send })
+    var body = { key: KEY, students: send };
+    var sentDay = PICKED;
+    if (sentDay) body.date = sentDay;
+    var forLabel = sentDay ? ' за ' + dayText(sentDay) : '';
+    // После отправки день возвращается на сегодня — чтобы следующие
+    // отметки случайно не легли в прошлый день.
+    PICKED = ''; showDay();
+    apiSave(body)
       .then(function (d) {
         SENDING--; syncNote();
         var n = (d && d.saved) ? d.saved.rows : send.length;
-        toast('Записано: ' + n + (d && d.saved ? ' · ' + d.saved.at : ''));
+        toast('Записано: ' + n + forLabel + (d && d.saved && !sentDay ? ' · ' + d.saved.at : ''));
         updateCounter();
       })
       .catch(function (e) {
         SENDING--; syncNote();
         restore(backup);
+        if (sentDay) { PICKED = sentDay; showDay(); }
         render();
         toast('Не отправлено — отметки вернул', true);
         showBanner(esc(netHint(e).message) + '<br>Нажмите «Отправить» ещё раз.');
@@ -595,7 +619,7 @@
     if (d.book) { $book.href = d.book; $book.hidden = false; }
     else { $book.hidden = true; }
     $('clsName').textContent = d.cls;
-    $('dayName').textContent = d.dayLabel;
+    showDay();
     document.title = 'Ведомость · ' + d.cls;
     render();
 
@@ -770,10 +794,48 @@
    * перезагружаем — иначе они пропали бы; вместо этого предупреждаем.
    */
   function dayGuard() {
+    if (PICKED) return;
     if (!DATA || SENDING || localDay() === LOADED_DAY) return;
     if (!markedCount()) { hideBanner(); load(); return; }
     showBanner('Наступил новый день, а форма открыта за <b>' + esc(DATA.dayLabel) + '</b>. ' +
                'Отправьте отмеченное или обновите страницу.');
+  }
+
+  var WDN = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+  function dayText(iso) {
+    var a = iso.split('-'), d = new Date(+a[0], +a[1] - 1, +a[2]);
+    return WDN[d.getDay()] + ' ' + a[2] + '.' + a[1];
+  }
+
+  /** Подпись дня в шапке: сегодняшний — от хранилища, выбранный — наш. */
+  function showDay() {
+    var el = $('dayName');
+    if (PICKED) {
+      el.textContent = 'Нарушения за ' + dayText(PICKED);
+      el.className = 'day past';
+    } else {
+      el.textContent = DATA ? DATA.dayLabel : '';
+      el.className = 'day';
+    }
+    $('pickReset').hidden = !PICKED;
+  }
+
+  function initPicker() {
+    var inp = $('pickDate');
+    $('pickBtn').addEventListener('click', function () {
+      inp.max = localDay();
+      inp.value = PICKED || localDay();
+      try { if (inp.showPicker) { inp.showPicker(); return; } } catch (e) {}
+      inp.style.pointerEvents = 'auto'; inp.style.opacity = '1'; inp.style.width = 'auto'; inp.focus(); inp.click();
+    });
+    inp.addEventListener('change', function () {
+      var v = inp.value;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return;
+      if (v > localDay()) { toast('Будущую дату выбрать нельзя', true); return; }
+      PICKED = (v === localDay()) ? '' : v;
+      showDay();
+    });
+    $('pickReset').addEventListener('click', function () { PICKED = ''; showDay(); });
   }
 
   function localDay() {
