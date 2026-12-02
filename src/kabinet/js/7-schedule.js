@@ -36,13 +36,17 @@ function editInfo(s){
     <div class="field"><label for="hwt">Задание словами <span class="muted">(необязательно)</span></label><textarea id="hwt" style="min-height:80px" placeholder="Например: повторить перевод в двоичную систему. Ссылки можно вставлять прямо в текст.">${esc(i.homework||"")}</textarea></div>
     <div class="row"><div class="field" style="flex:0 1 200px"><label for="hwd">Сделать до</label><input type="date" id="hwd" value="${esc(i.hw_due||"")}"></div>
      <div class="field" style="flex:1 1 200px"><label>&nbsp;</label>${(i.hw_tasks||[]).length?"Сейчас: "+hwChip(i)+" ":""}${i.homework?(i.hw_done?'<span class="chip2 ok">✓ ученик отметил «сделано» '+new Date(i.hw_done*1000).toLocaleDateString("ru-RU")+'</span>':'<span class="chip2 wait">текст ещё не отмечен как сделанный</span>'):""}</div></div>
-    <div class="row" style="margin-top:14px"><button class="btn" id="es">Сохранить</button><button class="btn ghost" type="button" id="ec">Закрыть</button><button class="btn ghost" type="button" id="eclr">Очистить домашку</button></div><div id="em" hidden></div></form></div>`;
+    <div class="row" style="margin-top:14px"><button class="btn" id="es">Сохранить</button><button class="btn ghost" type="button" id="ec">Закрыть</button><button class="btn ghost" type="button" id="eclr">Очистить домашку</button><button class="btn danger" type="button" id="eban">${s.chat_ban?"Снять бан в чате":"Бан в чате"}</button></div><div id="em" hidden></div></form></div>`;
   const rows=document.getElementById("rows");
   buildPicker(new Set(i.hw_tasks||[]));
   datePicker(document.getElementById("hwd"),()=>schedMap([["",[...rows.querySelectorAll(".srow")].map(r=>({day:+r.querySelector(".sd").value,time:r.querySelector(".st").value}))]]));
   const bindRm=()=>rows.querySelectorAll(".rm").forEach(b=>b.onclick=()=>b.parentElement.remove());bindRm();
   document.getElementById("addrow").onclick=()=>{rows.insertAdjacentHTML("beforeend",row({day:1,time:"17:00",dur:60}));bindRm()};
   document.getElementById("ec").onclick=()=>{slot.innerHTML=""};
+  document.getElementById("eban").onclick=async()=>{const on=!s.chat_ban;
+    if(on&&!confirm("Забанить «"+s.name+"» в чате? Писать в чат он больше не сможет."))return;
+    try{await api("student_ban",{id:s.id,ban:on?1:0});STUDENTS=(await api("students")).students;paneStudents();const ns=STUDENTS.find(x=>x.id===s.id);editInfo(ns);msg(document.getElementById("em"),on?"Ученик забанен в чате":"Бан в чате снят",true)}
+    catch(err){msg(document.getElementById("em"),err.message)}};
   document.getElementById("eclr").onclick=()=>{document.getElementById("hwt").value="";const hd=document.getElementById("hwd");hd.value="";hd.dispatchEvent(new Event("change"));document.querySelectorAll("#picker .tk").forEach(c=>c.checked=false);syncPicker()};
   slot.scrollIntoView({behavior:"smooth",block:"start"});
   document.getElementById("ef").onsubmit=async e=>{e.preventDefault();const b=document.getElementById("es"),m=document.getElementById("em");

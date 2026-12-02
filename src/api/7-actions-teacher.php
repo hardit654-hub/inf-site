@@ -1,10 +1,10 @@
 /* ----- кабинет учителя ----- */
 case 'students':
     need_teacher();
-    $rows = q("SELECT u.id, u.login, u.name, u.note, u.cat, u.grade, u.courses, u.created_at, u.last_seen, COALESCE(c.s, 0) AS coins FROM inf_users u
+    $rows = q("SELECT u.id, u.login, u.name, u.note, u.cat, u.grade, u.courses, u.chat_ban, u.created_at, u.last_seen, COALESCE(c.s, 0) AS coins FROM inf_users u
                LEFT JOIN (SELECT user_id, SUM(amount) AS s FROM inf_coins GROUP BY user_id) c ON c.user_id = u.id
                WHERE u.role = 'student' ORDER BY u.name")->fetchAll();
-    foreach ($rows as &$r) { foreach (['id','grade','created_at','last_seen','coins'] as $f) $r[$f] = (int)$r[$f]; $r['courses'] = courses_list($r['courses']); $r['info'] = info_of($r['id']); $r['info']['hw_prog'] = hw_progress($r['id'], $r['info']['hw_tasks']); }
+    foreach ($rows as &$r) { foreach (['id','grade','chat_ban','created_at','last_seen','coins'] as $f) $r[$f] = (int)$r[$f]; $r['courses'] = courses_list($r['courses']); $r['info'] = info_of($r['id']); $r['info']['hw_prog'] = hw_progress($r['id'], $r['info']['hw_tasks']); }
     out(['ok' => true, 'students' => $rows]);
 
 case 'student_create':
@@ -33,6 +33,16 @@ case 'coins_add':
     $sid = 'b' . time() . bin2hex(random_bytes(4));
     q('INSERT INTO inf_coins (user_id, ckey, sid, amount, created) VALUES (?,?,?,?,?)', [$id, 'bonus', $sid, $amount, time()]);
     out(['ok' => true, 'coins' => coins_total($id)]);
+
+case 'student_ban':
+    // Бан в чате сайта: ban=1 — ученик больше не может писать, ban=0 — снять. Прогресса не касается.
+    need_post();
+    need_teacher();
+    $id = (int)arg('id');
+    if (!one("SELECT id FROM inf_users WHERE id = ? AND role = 'student'", [$id])) fail('Ученик не найден', 404);
+    $ban = arg('ban') ? 1 : 0;
+    q('UPDATE inf_users SET chat_ban = ? WHERE id = ?', [$ban, $id]);
+    out(['ok' => true, 'chat_ban' => $ban]);
 
 case 'student_update':
     need_post();

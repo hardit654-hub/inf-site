@@ -20,6 +20,8 @@ case 'chat':
 case 'chat_send':
     need_post();
     $u = need_user();
+    $b = one('SELECT chat_ban FROM inf_users WHERE id = ?', [$u['id']]);
+    if ($b && (int)$b['chat_ban']) fail('Вы заблокированы в чате', 403);
     $text = chat_text(arg('text'));
     $last = one('SELECT created, text FROM inf_chat WHERE user_id = ? ORDER BY id DESC LIMIT 1', [$u['id']]);
     if ($last && (int)$last['created'] > time() - CHAT_GAP) fail('Не так быстро: подожди пару секунд', 429);

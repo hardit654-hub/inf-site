@@ -72,6 +72,9 @@ function schema(PDO $pdo, bool $mysql) {
     catch (Exception $e) { $pdo->exec('ALTER TABLE inf_users ADD COLUMN grade INT NOT NULL DEFAULT 0'); }
     try { $pdo->query('SELECT courses FROM inf_users LIMIT 0'); }
     catch (Exception $e) { $pdo->exec("ALTER TABLE inf_users ADD COLUMN courses VARCHAR(255) NOT NULL DEFAULT ''"); }
+    // бан в чате: 1 — ученик не может писать в чат сайта
+    try { $pdo->query('SELECT chat_ban FROM inf_users LIMIT 0'); }
+    catch (Exception $e) { $pdo->exec('ALTER TABLE inf_users ADD COLUMN chat_ban INT NOT NULL DEFAULT 0'); }
     // закрытые материалы (варианты СтатГрада и т. п.): видны только вошедшим
     $blob = $mysql ? 'MEDIUMBLOB' : 'BLOB';
     $pdo->exec("CREATE TABLE IF NOT EXISTS inf_materials (
@@ -756,6 +759,8 @@ case 'chat':
 case 'chat_send':
     need_post();
     $u = need_user();
+    $b = one('SELECT chat_ban FROM inf_users WHERE id = ?', [$u['id']]);
+    if ($b && (int)$b['chat_ban']) fail('Вы заблокированы в чате', 403);
     $text = chat_text(arg('text'));
     $last = one('SELECT created, text FROM inf_chat WHERE user_id = ? ORDER BY id DESC LIMIT 1', [$u['id']]);
     if ($last && (int)$last['created'] > time() - CHAT_GAP) fail('Не так быстро: подожди пару секунд', 429);
@@ -767,10 +772,10 @@ case 'chat_send':
 /* ----- кабинет учителя ----- */
 case 'students':
     need_teacher();
-    $rows = q("SELECT u.id, u.login, u.name, u.note, u.cat, u.grade, u.courses, u.created_at, u.last_seen, COALESCE(c.s, 0) AS coins FROM inf_users u
+    $rows = q("SELECT u.id, u.login, u.name, u.note, u.cat, u.grade, u.courses, u.chat_ban, u.created_at, u.last_seen, COALESCE(c.s, 0) AS coins FROM inf_users u
                LEFT JOIN (SELECT user_id, SUM(amount) AS s FROM inf_coins GROUP BY user_id) c ON c.user_id = u.id
                WHERE u.role = 'student' ORDER BY u.name")->fetchAll();
-    foreach ($rows as &$r) { foreach (['id','grade','created_at','last_seen','coins'] as $f) $r[$f] = (int)$r[$f]; $r['courses'] = courses_list($r['courses']); $r['info'] = info_of($r['id']); $r['info']['hw_prog'] = hw_progress($r['id'], $r['info']['hw_tasks']); }
+    foreach ($rows as &$r) { foreach (['id','grade','chat_ban','created_at','last_seen','coins'] as $f) $r[$f] = (int)$r[$f]; $r['courses'] = courses_list($r['courses']); $r['info'] = info_of($r['id']); $r['info']['hw_prog'] = hw_progress($r['id'], $r['info']['hw_tasks']); }
     out(['ok' => true, 'students' => $rows]);
 
 case 'student_create':
@@ -799,6 +804,16 @@ case 'coins_add':
     $sid = 'b' . time() . bin2hex(random_bytes(4));
     q('INSERT INTO inf_coins (user_id, ckey, sid, amount, created) VALUES (?,?,?,?,?)', [$id, 'bonus', $sid, $amount, time()]);
     out(['ok' => true, 'coins' => coins_total($id)]);
+
+case 'student_ban':
+    // Бан в чате сайта: ban=1 — ученик больше не может писать, ban=0 — снять. Прогресса не касается.
+    need_post();
+    need_teacher();
+    $id = (int)arg('id');
+    if (!one("SELECT id FROM inf_users WHERE id = ? AND role = 'student'", [$id])) fail('Ученик не найден', 404);
+    $ban = arg('ban') ? 1 : 0;
+    q('UPDATE inf_users SET chat_ban = ? WHERE id = ?', [$ban, $id]);
+    out(['ok' => true, 'chat_ban' => $ban]);
 
 case 'student_update':
     need_post();
