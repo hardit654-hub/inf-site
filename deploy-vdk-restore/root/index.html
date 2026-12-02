@@ -89,7 +89,51 @@
     }
     .pick-reset { background:var(--gold); border-color:var(--gold); color:#2a2200; font-weight:700; }
     .pick-reset[hidden] { display:none; }
-    #pickDate { position:absolute; left:50%; top:0; width:1px; height:100%; opacity:0; pointer-events:none; }
+    .pick-btn:active, .pick-reset:active { transform:scale(.97); }
+    .cal-back {
+      position:fixed; top:0; left:0; right:0; bottom:0; z-index:200;
+      background:rgba(9,26,34,.62); display:flex; align-items:center; justify-content:center;
+      padding:16px; cursor:pointer; -webkit-tap-highlight-color:transparent;
+    }
+    .cal-back[hidden] { display:none; }
+    .cal {
+      width:100%; max-width:340px; background:var(--paper); border-radius:14px; overflow:hidden;
+      border:2px solid var(--gold); box-shadow:0 14px 40px rgba(0,0,0,.45);
+    }
+    .cal-head {
+      background:linear-gradient(180deg,rgba(9,26,34,.72),rgba(9,26,34,.93)),
+                 var(--hero) center 38%/cover no-repeat;
+      background-color:var(--brand); color:#fff; text-align:center; padding:12px 14px 10px;
+      border-bottom:3px solid var(--gold);
+    }
+    .cal-title { font-family:var(--serif); font-size:12px; letter-spacing:1.4px; text-transform:uppercase; color:var(--gold-soft); margin:0 0 6px; }
+    .cal-nav { display:flex; align-items:center; justify-content:space-between; }
+    .cal-month { font-family:var(--serif); font-size:20px; font-weight:700; text-transform:capitalize; }
+    .cal-arrow {
+      width:40px; height:40px; border-radius:50%; border:1px solid var(--gold-soft);
+      background:rgba(255,255,255,.08); color:var(--gold-soft); font-size:20px; line-height:1;
+      cursor:pointer; padding:0; font-family:inherit;
+    }
+    .cal-arrow:disabled { opacity:.28; cursor:default; }
+    .cal-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; padding:12px 12px 6px; }
+    .cal-wd { text-align:center; font-size:12px; color:var(--ink-soft); padding:2px 0 4px; letter-spacing:.4px; }
+    .cal-wd.we { color:var(--red); }
+    .cal-day {
+      height:40px; border:1px solid transparent; border-radius:10px; background:#fff;
+      font:inherit; font-size:16px; color:var(--ink); padding:0; cursor:pointer;
+    }
+    .cal-day.we { color:var(--red); }
+    .cal-day.today { border-color:var(--gold); font-weight:700; }
+    .cal-day.sel { background:var(--brand); border-color:var(--brand); color:#fff; font-weight:700; }
+    .cal-day.sel.we { color:#fff; }
+    .cal-day:disabled { background:transparent; color:#b9b3a6; cursor:default; }
+    .cal-void { height:40px; }
+    .cal-foot { display:flex; gap:8px; padding:6px 12px 14px; }
+    .cal-foot button {
+      flex:1; height:42px; border-radius:21px; font:inherit; font-size:15px; cursor:pointer;
+      border:1px solid var(--brand); background:transparent; color:var(--brand);
+    }
+    .cal-foot .gold { background:var(--gold); border-color:var(--gold); color:#2a2200; font-weight:700; }
     /* Номер сборки под шапкой не показываем — он не нужен учителю.
        Узнать его можно касанием герба: появится всплывающая подсказка. */
     .sync {
@@ -247,7 +291,6 @@
   <p class="day" id="dayName"></p>
   <div class="pick" id="pick">
     <button type="button" class="pick-btn" id="pickBtn">Другой день</button>
-    <input type="date" id="pickDate" aria-label="Дата нарушений">
     <button type="button" class="pick-reset" id="pickReset" hidden>вернуть сегодня</button>
   </div>
 </div>
@@ -265,6 +308,24 @@
      title="Таблица класса: неделя и оценка" hidden>Итоги</a>
   <button class="save" id="save">Отправить</button>
 </footer>
+
+<div class="cal-back" id="calBack" hidden>
+  <div class="cal" role="dialog" aria-label="Выбор дня нарушений">
+    <div class="cal-head">
+      <p class="cal-title">За какой день записать</p>
+      <div class="cal-nav">
+        <button type="button" class="cal-arrow" id="calPrev" aria-label="Предыдущий месяц">‹</button>
+        <div class="cal-month" id="calMonth"></div>
+        <button type="button" class="cal-arrow" id="calNext" aria-label="Следующий месяц">›</button>
+      </div>
+    </div>
+    <div class="cal-grid" id="calGrid"></div>
+    <div class="cal-foot">
+      <button type="button" id="calClose">Закрыть</button>
+      <button type="button" class="gold" id="calToday">Сегодня</button>
+    </div>
+  </div>
+</div>
 
 <div class="toast" id="toast"></div>
 
@@ -820,21 +881,66 @@
     $('pickReset').hidden = !PICKED;
   }
 
-  function initPicker() {
-    var inp = $('pickDate');
-    $('pickBtn').addEventListener('click', function () {
-      inp.max = localDay();
-      inp.value = PICKED || localDay();
-      try { if (inp.showPicker) { inp.showPicker(); return; } } catch (e) {}
-      inp.style.pointerEvents = 'auto'; inp.style.opacity = '1'; inp.style.width = 'auto'; inp.focus(); inp.click();
+  var MONTHS = ['январь','февраль','март','апрель','май','июнь','июль','август',
+                'сентябрь','октябрь','ноябрь','декабрь'];
+  var calY = 0, calM = 0;
+
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+
+  function drawCal() {
+    var today = localDay(), cur = PICKED || today;
+    var t = today.split('-');
+    var ty = +t[0], tm = +t[1] - 1;
+    $('calMonth').textContent = MONTHS[calM] + ' ' + calY;
+    $('calNext').disabled = (calY === ty && calM >= tm) || calY > ty;
+    $('calPrev').disabled = (ty * 12 + tm) - (calY * 12 + calM) >= 12;
+    var html = '';
+    ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].forEach(function (w, i) {
+      html += '<div class="cal-wd' + (i > 4 ? ' we' : '') + '">' + w + '</div>';
     });
-    inp.addEventListener('change', function () {
-      var v = inp.value;
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return;
-      if (v > localDay()) { toast('Будущую дату выбрать нельзя', true); return; }
+    var first = (new Date(calY, calM, 1).getDay() + 6) % 7;
+    var days = new Date(calY, calM + 1, 0).getDate();
+    for (var i = 0; i < first; i++) html += '<div class="cal-void"></div>';
+    for (var d = 1; d <= days; d++) {
+      var iso = calY + '-' + pad2(calM + 1) + '-' + pad2(d);
+      var wd = (first + d - 1) % 7;
+      var cls = 'cal-day' + (wd > 4 ? ' we' : '') + (iso === today ? ' today' : '') +
+                (iso === cur ? ' sel' : '');
+      html += '<button type="button" class="' + cls + '" data-d="' + iso + '"' +
+              (iso > today ? ' disabled' : '') + '>' + d + '</button>';
+    }
+    $('calGrid').innerHTML = html;
+  }
+
+  function openCal() {
+    var a = (PICKED || localDay()).split('-');
+    calY = +a[0]; calM = +a[1] - 1;
+    drawCal();
+    $('calBack').hidden = false;
+  }
+  function closeCal() { $('calBack').hidden = true; }
+
+  function initPicker() {
+    $('pickBtn').addEventListener('click', openCal);
+    $('calClose').addEventListener('click', closeCal);
+    $('calBack').addEventListener('click', function (e) { if (e.target === this) closeCal(); });
+    $('calPrev').addEventListener('click', function () {
+      calM--; if (calM < 0) { calM = 11; calY--; } drawCal();
+    });
+    $('calNext').addEventListener('click', function () {
+      calM++; if (calM > 11) { calM = 0; calY++; } drawCal();
+    });
+    function choose(v) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(v) || v > localDay()) return;
       PICKED = (v === localDay()) ? '' : v;
       showDay();
+      closeCal();
+    }
+    $('calGrid').addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('.cal-day') : null;
+      if (b && !b.disabled) choose(b.getAttribute('data-d'));
     });
+    $('calToday').addEventListener('click', function () { choose(localDay()); });
     $('pickReset').addEventListener('click', function () { PICKED = ''; showDay(); });
   }
 
