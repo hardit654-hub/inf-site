@@ -30,3 +30,30 @@ function datePicker(inp,lessons){
     document.addEventListener("pointerdown",outside);document.addEventListener("keydown",key)};
   inp.addEventListener("change",label);label();
 }
+
+/* ---------- плашка домашки: по клику — календарь «сколько задач решено в какой день» + дни занятий ---------- */
+function hwCalendar(chip){
+  const n={};(chip.dataset.days||"").split(",").filter(Boolean).forEach(x=>{const [d,c]=x.split(":");n[d]=+c});
+  const sch=new Set((chip.dataset.sch||"").split(",").filter(Boolean).map(Number)),today=ymd(new Date());
+  const keys=Object.keys(n).sort(),base=keys.length?new Date(keys[keys.length-1]+"T00:00"):new Date();
+  let cur=new Date(base.getFullYear(),base.getMonth(),1);
+  const o=document.createElement("div");o.className="hwo";document.body.appendChild(o);
+  const close=()=>{o.remove();document.removeEventListener("keydown",key)},key=e=>{if(e.key==="Escape")close()};
+  document.addEventListener("keydown",key);
+  o.onclick=e=>{if(e.target===o)close()};
+  function draw(){
+    const y=cur.getFullYear(),m=cur.getMonth(),first=(new Date(y,m,1).getDay()||7)-1,days=new Date(y,m+1,0).getDate();
+    let cells="<span></span>".repeat(first),sum=0;
+    for(let d=1;d<=days;d++){const dt=new Date(y,m,d),v=ymd(dt),c=n[v]||0;sum+=c;
+      cells+=`<div class="hwd${sch.has(dt.getDay()||7)?" les":""}${v===today?" today":""}${c?" got":""}"><i>${d}</i>${c?`<b>${c}</b>`:""}</div>`}
+    o.innerHTML=`<div class="hwp" role="dialog" aria-label="Решено по дням"><div class="dph"><button type="button" class="dpn" data-m="-1" aria-label="Предыдущий месяц">‹</button><b>${MONN[m]} ${y}</b><button type="button" class="dpn" data-m="1" aria-label="Следующий месяц">›</button></div>
+     <div class="dpg dpw">${DS.slice(1).map(x=>`<span>${x}</span>`).join("")}</div><div class="dpg hwg">${cells}</div>
+     <div class="dpf"><span class="dpl"><i></i> занятия</span><span>Число в углу — решено задач за день. В этом месяце: ${sum}</span></div>
+     <button type="button" class="dpc hwx">Закрыть</button></div>`;
+    o.querySelectorAll(".dpn").forEach(x=>x.onclick=()=>{cur=new Date(y,m+ +x.dataset.m,1);draw()});
+    o.querySelector(".hwx").onclick=close;
+  }
+  draw();
+}
+document.addEventListener("click",e=>{const c=e.target.closest&&e.target.closest(".hwc");if(c){e.stopPropagation();hwCalendar(c)}});
+document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList&&e.target.classList.contains("hwc")){e.preventDefault();hwCalendar(e.target)}});

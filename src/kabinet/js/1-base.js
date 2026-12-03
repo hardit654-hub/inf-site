@@ -25,8 +25,8 @@ function hwChip(i){
   if(!i||(!i.homework&&!(i.hw_tasks||[]).length))return'<span class="chip2">нет</span>';
   const pg=i.hw_prog;
   if(pg&&pg.total){const all=pg.solved>=pg.total;
-    const tip="Сделано "+pg.solved+" из "+pg.total+" ("+Math.round(pg.solved*100/pg.total)+"%)"+((pg.days||[]).length?". По дням: "+pg.days.map(x=>new Date(x.d).toLocaleDateString("ru-RU",{day:"numeric",month:"numeric"})+" — "+x.n).join(", "):"");
-    return`<span class="chip2 ${all?"ok":isLate(i.hw_due)?"late":"wait"}" title="${tip}">${all?"✓ ":""}${pg.solved}/${pg.total} задач (${Math.round(pg.solved*100/pg.total)}%)${!all&&i.hw_due?" до "+new Date(i.hw_due).toLocaleDateString("ru-RU",{day:"numeric",month:"numeric"}):""}</span>`}
+    const dd=(pg.days||[]).map(x=>x.d+":"+x.n).join(","),sc=(i.schedule||[]).map(x=>x.day).join(",");
+    return`<span class="chip2 hwc ${all?"ok":isLate(i.hw_due)?"late":"wait"}" role="button" tabindex="0" data-days="${dd}" data-sch="${sc}" data-set="${i.hw_set||0}" data-due="${esc(i.hw_due||"")}" title="Нажмите, чтобы увидеть по дням">${all?"✓ ":""}${pg.solved}/${pg.total} задач${!all&&i.hw_due?" до "+new Date(i.hw_due).toLocaleDateString("ru-RU",{day:"numeric",month:"numeric"}):""}</span>`}
   if(i.hw_done)return'<span class="chip2 ok">✓ сделано</span>';
   if(isLate(i.hw_due))return'<span class="chip2 late">просрочено</span>';
   return'<span class="chip2 wait">задано'+(i.hw_due?" до "+new Date(i.hw_due).toLocaleDateString("ru-RU",{day:"numeric",month:"numeric"}):"")+'</span>';
