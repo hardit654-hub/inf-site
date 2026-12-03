@@ -327,7 +327,35 @@ function hw_progress(int $uid, array $tasks): array {
         $st = $r ? (json_decode($r['data'], true)['st'] ?? []) : [];
         foreach ($sids as $sid) if (!empty($st[$sid]['ok'])) $solved++;
     }
-    return ['total' => count($tasks), 'solved' => $solved];
+    $days = [];
+    foreach (array_keys($byKey) as $k) {
+        foreach (q('SELECT sid, created FROM inf_coins WHERE user_id = ? AND ckey = ?', [$uid, $k])->fetchAll() as $c) {
+            if (!in_array($k . '|' . $c['sid'], $tasks, true)) continue;
+            $d = date('Y-m-d', (int)$c['created']);
+            $days[$d] = ($days[$d] ?? 0) + 1;
+        }
+    }
+    ksort($days);
+    $list = [];
+    foreach ($days as $d => $n) $list[] = ['d' => $d, 'n' => $n];
+    return ['total' => count($tasks), 'solved' => $solved, 'days' => $list];
+}
+function hw_keep_new(int $uid, array $tasks, array $old): array {
+    // в домашку не попадают задачи, которые ученик уже решил (кроме тех, что и так были в ней)
+    $fresh = array_values(array_filter($tasks, function ($t) use ($old) { return !in_array($t, $old, true); }));
+    $open = hw_unsolved($uid, $fresh);
+    return array_values(array_filter($tasks, function ($t) use ($old, $open) { return in_array($t, $old, true) || in_array($t, $open, true); }));
+}
+function solved_map(int $uid): array {
+    // все решённые задачи ученика: ['course-ege-inf-s1' => ['2.1/3', ...]]
+    $out = [];
+    foreach (q('SELECT ckey, data FROM inf_progress WHERE user_id = ?', [$uid])->fetchAll() as $r) {
+        $st = json_decode($r['data'], true)['st'] ?? [];
+        $ok = [];
+        if (is_array($st)) foreach ($st as $sid => $rec) if (is_array($rec) && !empty($rec['ok'])) $ok[] = (string)$sid;
+        if ($ok) $out[$r['ckey']] = $ok;
+    }
+    return $out;
 }
 function hw_unsolved(int $uid, array $tasks): array {
     // задачи домашки, которые ученик ещё не решил (порядок сохраняется)
@@ -545,6 +573,7 @@ case 'info_set':
     $id = (int)arg('id');
     if (!one("SELECT id FROM inf_users WHERE id = ? AND role = 'student'", [$id])) fail('Ученик не найден', 404);
     [$hw, $tasks, $due] = clean_hw_input();
+    $tasks = hw_keep_new($id, $tasks, info_of($id)['hw_tasks']);
     save_info($id, $hw, $tasks, $due, clean_schedule(arg('schedule', [])));
     out(['ok' => true] + info_of($id));
 
@@ -629,11 +658,11 @@ case 'hw_assign':
                 $o['hw_tasks'] = hw_unsolved($id, $o['hw_tasks']);
                 if ($o['hw_done']) $o['homework'] = '';
             }
-            $t = clean_tasks(array_merge($o['hw_tasks'], $tasks));
+            $t = clean_tasks(array_merge($o['hw_tasks'], hw_keep_new($id, $tasks, $o['hw_tasks'])));
             $x = $o['homework'] === '' ? $hw : ($hw === '' || strpos($o['homework'], $hw) !== false ? $o['homework'] : $o['homework'] . "\n\n" . $hw);
             if (mb_strlen($x, 'UTF-8') > 5000) $x = mb_substr($x, 0, 5000, 'UTF-8');
             save_info($id, $x, $t, $due !== '' ? $due : $o['hw_due'], null);
-        } else save_info($id, $hw, $tasks, $due, null);
+        } else save_info($id, $hw, hw_keep_new($id, $tasks, info_of($id)['hw_tasks']), $due, null);
         $done++;
     }
     out(['ok' => true, 'count' => $done]);
@@ -777,6 +806,15 @@ case 'students':
                WHERE u.role = 'student' ORDER BY u.name")->fetchAll();
     foreach ($rows as &$r) { foreach (['id','grade','chat_ban','created_at','last_seen','coins'] as $f) $r[$f] = (int)$r[$f]; $r['courses'] = courses_list($r['courses']); $r['info'] = info_of($r['id']); $r['info']['hw_prog'] = hw_progress($r['id'], $r['info']['hw_tasks']); }
     out(['ok' => true, 'students' => $rows]);
+
+case 'student_solved':
+    // учителю: какие задачи ученик уже решил (для выбора домашки — решённые не выдаются)
+    need_teacher();
+    $id = (int)($_GET['id'] ?? 0);
+    if (!one("SELECT id FROM inf_users WHERE id = ? AND role = 'student'", [$id])) fail('Ученик не найден', 404);
+    $m = [];
+    foreach (solved_map($id) as $k => $a) $m[$k] = $a;
+    out(['ok' => true, 'solved' => (object)$m]);
 
 case 'student_create':
     need_post();

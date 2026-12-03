@@ -21,7 +21,7 @@ function plural(n,a,b,c){const m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&
 const GRADES=[5,9,10,11];
 /* курсы для назначения ученику: id курса (как в courses.json "course-<id>-sN") и название */
 const COURSE_SETS=[["ege-inf","ЕГЭ"],["oge-inf","ОГЭ"],["inf7","7 класс"],["excel","Электронные таблицы"]];
-function editInfo(s){
+async function editInfo(s){
   const i=s.info||{schedule:[],homework:"",hw_due:""};
   const slot=document.getElementById("editslot");
   const row=x=>`<div class="srow"><select class="sd">${DAYS.slice(1).map((d,k)=>`<option value="${k+1}" ${x.day===k+1?"selected":""}>${d}</option>`).join("")}</select><input type="time" class="st" value="${x.time||"17:00"}" required><input type="number" class="dur" min="15" max="240" step="15" value="${x.dur||60}" title="Длительность, мин"><span class="muted">мин</span><button class="btn danger small rm" type="button">Убрать</button></div>`;
@@ -38,7 +38,8 @@ function editInfo(s){
      <div class="field" style="flex:1 1 200px"><label>&nbsp;</label>${(i.hw_tasks||[]).length?"Сейчас: "+hwChip(i)+" ":""}${i.homework?(i.hw_done?'<span class="chip2 ok">✓ ученик отметил «сделано» '+new Date(i.hw_done*1000).toLocaleDateString("ru-RU")+'</span>':'<span class="chip2 wait">текст ещё не отмечен как сделанный</span>'):""}</div></div>
     <div class="row" style="margin-top:14px"><button class="btn" id="es">Сохранить</button><button class="btn ghost" type="button" id="ec">Закрыть</button><button class="btn ghost" type="button" id="eclr">Очистить домашку</button><button class="btn danger" type="button" id="eban">${s.chat_ban?"Снять бан в чате":"Бан в чате"}</button></div><div id="em" hidden></div></form></div>`;
   const rows=document.getElementById("rows");
-  buildPicker(new Set(i.hw_tasks||[]));
+  let solved=new Set();try{const r=await api("student_solved",null,{id:s.id});Object.entries(r.solved).forEach(([k,a])=>a.forEach(x=>solved.add(k+"|"+x)))}catch(e){}
+  buildPicker(new Set(i.hw_tasks||[]),solved);
   datePicker(document.getElementById("hwd"),()=>schedMap([["",[...rows.querySelectorAll(".srow")].map(r=>({day:+r.querySelector(".sd").value,time:r.querySelector(".st").value}))]]));
   const bindRm=()=>rows.querySelectorAll(".rm").forEach(b=>b.onclick=()=>b.parentElement.remove());bindRm();
   document.getElementById("addrow").onclick=()=>{rows.insertAdjacentHTML("beforeend",row({day:1,time:"17:00",dur:60}));bindRm()};
@@ -60,23 +61,23 @@ function editInfo(s){
       STUDENTS=(await api("students")).students;paneStudents();const ns=STUDENTS.find(x=>x.id===s.id);editInfo(ns);msg(document.getElementById("em"),"Сохранено — ученик уже видит это в кабинете",true)}
     catch(err){msg(m,err.message);setBusy(b,false)}};
 }
-async function buildPicker(sel){
-  const cat=await catalog();const box=document.getElementById("picker");if(!box)return;
+async function buildPicker(sel,solved){
+  solved=solved||new Set();const cat=await catalog();const box=document.getElementById("picker");if(!box)return;
   box.innerHTML=cat.map(c=>{
     const any=c.lessons.some(l=>l.steps.some((s,k)=>s==="task"&&sel.has(c.key+"|"+l.num+"/"+K(l,k))));
     return `<details class="pick" ${any?"open":""}><summary>${esc(c.title)}<span class="pc" data-pc></span></summary><div class="lessons">${c.lessons.map(l=>{
       const tk=l.steps.map((s,k)=>s==="task"?k+1:0).filter(Boolean);if(!tk.length)return"";
       return `<details class="pl"><summary><input type="checkbox" class="lall" aria-label="Все задачи урока ${esc(l.num)}"><span>${esc(LN(l)+" "+l.title)}</span><small data-lc></small></summary><div class="tasks">${tk.map(n=>{const v=c.key+"|"+l.num+"/"+K(l,n-1);
-        return `<label class="pt"><input type="checkbox" class="tk" value="${esc(v)}" ${sel.has(v)?"checked":""}><b>Шаг ${n}</b><span>${esc((l.labels||[])[n-1]||"")}</span><a href="${esc(c.url)}#${esc(l.num)}-${n}" target="_blank" rel="noopener">открыть</a></label>`}).join("")}</div></details>`}).join("")}</div></details>`}).join("");
-  box.querySelectorAll(".lall").forEach(cb=>{cb.onclick=e=>e.stopPropagation();cb.onchange=()=>{cb.closest(".pl").querySelectorAll(".tk").forEach(t=>t.checked=cb.checked);syncPicker()}});
+        return `<label class="pt"><input type="checkbox" class="tk" value="${esc(v)}" ${sel.has(v)?"checked":""} ${solved.has(v)&&!sel.has(v)?"disabled":""}><b>Шаг ${n}</b>${solved.has(v)?'<em class="sv">решена</em>':""}<span>${esc((l.labels||[])[n-1]||"")}</span><a href="${esc(c.url)}#${esc(l.num)}-${n}" target="_blank" rel="noopener">открыть</a></label>`}).join("")}</div></details>`}).join("")}</div></details>`}).join("");
+  box.querySelectorAll(".lall").forEach(cb=>{cb.onclick=e=>e.stopPropagation();cb.onchange=()=>{cb.closest(".pl").querySelectorAll(".tk:not(:disabled)").forEach(t=>t.checked=cb.checked);syncPicker()}});
   box.querySelectorAll(".tk").forEach(cb=>cb.onchange=syncPicker);
   syncPicker();
 }
 function syncPicker(){
   let all=0;
   document.querySelectorAll("#picker .pick").forEach(p=>{let n=0;
-    p.querySelectorAll(".pl").forEach(l=>{const t=[...l.querySelectorAll(".tk")],k=t.filter(x=>x.checked).length;n+=k;
-      const a=l.querySelector(".lall");a.checked=k===t.length;a.indeterminate=k>0&&k<t.length;l.querySelector("[data-lc]").textContent=k?k+" из "+t.length:t.length+" задач"});
+    p.querySelectorAll(".pl").forEach(l=>{const t=[...l.querySelectorAll(".tk:not(:disabled)")],k=t.filter(x=>x.checked).length;n+=k;
+      const a=l.querySelector(".lall");a.checked=t.length>0&&k===t.length;a.disabled=!t.length;a.indeterminate=k>0&&k<t.length;l.querySelector("[data-lc]").textContent=k?k+" из "+t.length:t.length+" задач"+(l.querySelectorAll(".tk:disabled").length?", решено "+l.querySelectorAll(".tk:disabled").length:"")});
     const pc=p.querySelector("[data-pc]");pc.textContent=n?"выбрано: "+n:"";pc.classList.toggle("on",n>0);all+=n});
   const el=document.getElementById("pkall");if(el)el.textContent=all?"— выбрано "+all:"";
 }

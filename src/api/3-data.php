@@ -112,7 +112,35 @@ function hw_progress(int $uid, array $tasks): array {
         $st = $r ? (json_decode($r['data'], true)['st'] ?? []) : [];
         foreach ($sids as $sid) if (!empty($st[$sid]['ok'])) $solved++;
     }
-    return ['total' => count($tasks), 'solved' => $solved];
+    $days = [];
+    foreach (array_keys($byKey) as $k) {
+        foreach (q('SELECT sid, created FROM inf_coins WHERE user_id = ? AND ckey = ?', [$uid, $k])->fetchAll() as $c) {
+            if (!in_array($k . '|' . $c['sid'], $tasks, true)) continue;
+            $d = date('Y-m-d', (int)$c['created']);
+            $days[$d] = ($days[$d] ?? 0) + 1;
+        }
+    }
+    ksort($days);
+    $list = [];
+    foreach ($days as $d => $n) $list[] = ['d' => $d, 'n' => $n];
+    return ['total' => count($tasks), 'solved' => $solved, 'days' => $list];
+}
+function hw_keep_new(int $uid, array $tasks, array $old): array {
+    // в домашку не попадают задачи, которые ученик уже решил (кроме тех, что и так были в ней)
+    $fresh = array_values(array_filter($tasks, function ($t) use ($old) { return !in_array($t, $old, true); }));
+    $open = hw_unsolved($uid, $fresh);
+    return array_values(array_filter($tasks, function ($t) use ($old, $open) { return in_array($t, $old, true) || in_array($t, $open, true); }));
+}
+function solved_map(int $uid): array {
+    // все решённые задачи ученика: ['course-ege-inf-s1' => ['2.1/3', ...]]
+    $out = [];
+    foreach (q('SELECT ckey, data FROM inf_progress WHERE user_id = ?', [$uid])->fetchAll() as $r) {
+        $st = json_decode($r['data'], true)['st'] ?? [];
+        $ok = [];
+        if (is_array($st)) foreach ($st as $sid => $rec) if (is_array($rec) && !empty($rec['ok'])) $ok[] = (string)$sid;
+        if ($ok) $out[$r['ckey']] = $ok;
+    }
+    return $out;
 }
 function hw_unsolved(int $uid, array $tasks): array {
     // задачи домашки, которые ученик ещё не решил (порядок сохраняется)

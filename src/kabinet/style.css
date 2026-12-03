@@ -208,6 +208,8 @@ textarea:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px #66cc
 .pt b{white-space:nowrap}
 .pt span{flex:1;color:var(--muted)}
 .pt a{font-size:13px;color:var(--green-ink);white-space:nowrap}
+.pt .sv{font-style:normal;font-size:12px;color:var(--green-ink);white-space:nowrap}
+.pt:has(.tk:disabled){opacity:.55;cursor:default}
 .hwl{display:flex;flex-direction:column;gap:6px;margin-top:4px}
 .hwl h4{margin:10px 0 2px;font:600 14px var(--f-body);color:var(--muted)}
 .hwb{display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:12px;text-decoration:none;color:var(--ink);background:var(--amber-soft);border:1px solid transparent;border-left:4px solid var(--amber)}

@@ -119,6 +119,7 @@ case 'info_set':
     $id = (int)arg('id');
     if (!one("SELECT id FROM inf_users WHERE id = ? AND role = 'student'", [$id])) fail('Ученик не найден', 404);
     [$hw, $tasks, $due] = clean_hw_input();
+    $tasks = hw_keep_new($id, $tasks, info_of($id)['hw_tasks']);
     save_info($id, $hw, $tasks, $due, clean_schedule(arg('schedule', [])));
     out(['ok' => true] + info_of($id));
 
@@ -203,11 +204,11 @@ case 'hw_assign':
                 $o['hw_tasks'] = hw_unsolved($id, $o['hw_tasks']);
                 if ($o['hw_done']) $o['homework'] = '';
             }
-            $t = clean_tasks(array_merge($o['hw_tasks'], $tasks));
+            $t = clean_tasks(array_merge($o['hw_tasks'], hw_keep_new($id, $tasks, $o['hw_tasks'])));
             $x = $o['homework'] === '' ? $hw : ($hw === '' || strpos($o['homework'], $hw) !== false ? $o['homework'] : $o['homework'] . "\n\n" . $hw);
             if (mb_strlen($x, 'UTF-8') > 5000) $x = mb_substr($x, 0, 5000, 'UTF-8');
             save_info($id, $x, $t, $due !== '' ? $due : $o['hw_due'], null);
-        } else save_info($id, $hw, $tasks, $due, null);
+        } else save_info($id, $hw, hw_keep_new($id, $tasks, info_of($id)['hw_tasks']), $due, null);
         $done++;
     }
     out(['ok' => true, 'count' => $done]);

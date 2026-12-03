@@ -24,7 +24,9 @@ const isLate=due=>due&&new Date(due+"T23:59:59")<new Date();
 function hwChip(i){
   if(!i||(!i.homework&&!(i.hw_tasks||[]).length))return'<span class="chip2">нет</span>';
   const pg=i.hw_prog;
-  if(pg&&pg.total){const all=pg.solved>=pg.total;return`<span class="chip2 ${all?"ok":isLate(i.hw_due)?"late":"wait"}">${all?"✓ ":""}${pg.solved}/${pg.total} задач${!all&&i.hw_due?" до "+new Date(i.hw_due).toLocaleDateString("ru-RU",{day:"numeric",month:"numeric"}):""}</span>`}
+  if(pg&&pg.total){const all=pg.solved>=pg.total;
+    const tip="Сделано "+pg.solved+" из "+pg.total+" ("+Math.round(pg.solved*100/pg.total)+"%)"+((pg.days||[]).length?". По дням: "+pg.days.map(x=>new Date(x.d).toLocaleDateString("ru-RU",{day:"numeric",month:"numeric"})+" — "+x.n).join(", "):"");
+    return`<span class="chip2 ${all?"ok":isLate(i.hw_due)?"late":"wait"}" title="${tip}">${all?"✓ ":""}${pg.solved}/${pg.total} задач (${Math.round(pg.solved*100/pg.total)}%)${!all&&i.hw_due?" до "+new Date(i.hw_due).toLocaleDateString("ru-RU",{day:"numeric",month:"numeric"}):""}</span>`}
   if(i.hw_done)return'<span class="chip2 ok">✓ сделано</span>';
   if(isLate(i.hw_due))return'<span class="chip2 late">просрочено</span>';
   return'<span class="chip2 wait">задано'+(i.hw_due?" до "+new Date(i.hw_due).toLocaleDateString("ru-RU",{day:"numeric",month:"numeric"}):"")+'</span>';

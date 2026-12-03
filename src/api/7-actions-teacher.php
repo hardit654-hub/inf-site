@@ -7,6 +7,15 @@ case 'students':
     foreach ($rows as &$r) { foreach (['id','grade','chat_ban','created_at','last_seen','coins'] as $f) $r[$f] = (int)$r[$f]; $r['courses'] = courses_list($r['courses']); $r['info'] = info_of($r['id']); $r['info']['hw_prog'] = hw_progress($r['id'], $r['info']['hw_tasks']); }
     out(['ok' => true, 'students' => $rows]);
 
+case 'student_solved':
+    // учителю: какие задачи ученик уже решил (для выбора домашки — решённые не выдаются)
+    need_teacher();
+    $id = (int)($_GET['id'] ?? 0);
+    if (!one("SELECT id FROM inf_users WHERE id = ? AND role = 'student'", [$id])) fail('Ученик не найден', 404);
+    $m = [];
+    foreach (solved_map($id) as $k => $a) $m[$k] = $a;
+    out(['ok' => true, 'solved' => (object)$m]);
+
 case 'student_create':
     need_post();
     need_teacher();
