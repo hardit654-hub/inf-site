@@ -341,10 +341,11 @@ function hw_progress(int $uid, array $tasks): array {
     return ['total' => count($tasks), 'solved' => $solved, 'days' => $list];
 }
 function hw_keep_new(int $uid, array $tasks, array $old): array {
-    // в домашку не попадают задачи, которые ученик уже решил (кроме тех, что и так были в ней)
-    $fresh = array_values(array_filter($tasks, function ($t) use ($old) { return !in_array($t, $old, true); }));
-    $open = hw_unsolved($uid, $fresh);
-    return array_values(array_filter($tasks, function ($t) use ($old, $open) { return in_array($t, $old, true) || in_array($t, $open, true); }));
+    // новая домашка начинается с нуля: решённые задачи в неё не попадают (и из старой не переносятся).
+    // Если набор задач не менялся (правят только текст или срок) — оставляем как есть.
+    $a = $tasks; $b = $old; sort($a); sort($b);
+    if ($a === $b) return $tasks;
+    return hw_unsolved($uid, $tasks);
 }
 function solved_map(int $uid): array {
     // все решённые задачи ученика: ['course-ege-inf-s1' => ['2.1/3', ...]]
@@ -658,7 +659,7 @@ case 'hw_assign':
                 $o['hw_tasks'] = hw_unsolved($id, $o['hw_tasks']);
                 if ($o['hw_done']) $o['homework'] = '';
             }
-            $t = clean_tasks(array_merge($o['hw_tasks'], hw_keep_new($id, $tasks, $o['hw_tasks'])));
+            $t = clean_tasks(array_merge(hw_unsolved($id, $o['hw_tasks']), hw_unsolved($id, $tasks)));
             $x = $o['homework'] === '' ? $hw : ($hw === '' || strpos($o['homework'], $hw) !== false ? $o['homework'] : $o['homework'] . "\n\n" . $hw);
             if (mb_strlen($x, 'UTF-8') > 5000) $x = mb_substr($x, 0, 5000, 'UTF-8');
             save_info($id, $x, $t, $due !== '' ? $due : $o['hw_due'], null);

@@ -204,7 +204,7 @@ case 'hw_assign':
                 $o['hw_tasks'] = hw_unsolved($id, $o['hw_tasks']);
                 if ($o['hw_done']) $o['homework'] = '';
             }
-            $t = clean_tasks(array_merge($o['hw_tasks'], hw_keep_new($id, $tasks, $o['hw_tasks'])));
+            $t = clean_tasks(array_merge(hw_unsolved($id, $o['hw_tasks']), hw_unsolved($id, $tasks)));
             $x = $o['homework'] === '' ? $hw : ($hw === '' || strpos($o['homework'], $hw) !== false ? $o['homework'] : $o['homework'] . "\n\n" . $hw);
             if (mb_strlen($x, 'UTF-8') > 5000) $x = mb_substr($x, 0, 5000, 'UTF-8');
             save_info($id, $x, $t, $due !== '' ? $due : $o['hw_due'], null);
