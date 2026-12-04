@@ -31,16 +31,26 @@ function hwChip(i){
   if(isLate(i.hw_due))return'<span class="chip2 late">просрочено</span>';
   return'<span class="chip2 wait">задано'+(i.hw_due?" до "+new Date(i.hw_due).toLocaleDateString("ru-RU",{day:"numeric",month:"numeric"}):"")+'</span>';
 }
+const isNet=e=>!!(e&&e.net);
 const SITE=location.origin+location.pathname.replace(/kabinet\/.*$/,"kabinet/");
 let ME=null,CAT=null;
 
 async function api(action,body,params){
   const url=API+"?action="+action+(params?"&"+new URLSearchParams(params):"");
   const opt=body?{method:"POST",headers:{"Content-Type":"application/json","X-Inf":"1"},body:JSON.stringify(body),credentials:"same-origin"}:{credentials:"same-origin",cache:"no-store"};
-  let r;
-  try{r=await fetch(url,opt)}catch(e){throw new Error("Нет связи с сервером. Проверьте интернет.")}
+  // ответ сервера не пришёл: различаем обрыв связи и ответ, который не удалось прочитать
+  const noNet=()=>{const e=new Error("Нет связи с сервером. Проверьте интернет.");e.net=true;
+    e.detail=(last?last.name+": "+last.message:"ответ не получен")+" · "+url;return e};
+  const why=r=>{const e=new Error("Сервер ответил ошибкой ("+r.status+")");e.net=true;e.status=r.status;e.detail="HTTP "+r.status+" · "+url;return e};
+  let r=null,last=null;
+  // два коротких повтора: мобильный интернет иногда роняет первый запрос
+  for(let i=0;i<3;i++){
+    try{r=await fetch(url,opt);break}
+    catch(e){last=e;if(i<2)await new Promise(x=>setTimeout(x,700*(i+1)))}
+  }
+  if(!r)throw noNet();
   let j=null;try{j=await r.json()}catch(e){}
-  if(!j)throw new Error("Сервер ответил ошибкой ("+r.status+")");
+  if(!j)throw why(r);
   if(!j.ok)throw new Error(j.error||"Ошибка");
   return j;
 }

@@ -4,7 +4,10 @@ async function route(){
   try{
     if(!ME){const h=await api("health");viewLogin(h.teacher);return}
     ME.role==="teacher"?await viewTeacher():await viewStudent();
-  }catch(e){app.innerHTML=`<div class="card narrow"><div class="msg">${esc(e.message)}</div><p class="hint"><a href="">Обновить страницу</a></p></div>`}
+  }catch(e){app.innerHTML=`<div class="card narrow"><div class="msg">${esc(e.message)}</div>
+    <p class="hint">${isNet(e)?`<button class="btn" type="button" id="retry">Попробовать снова</button><span class="muted"> Если не помогает — выключите и включите интернет или откройте кабинет с другого устройства.</span>`:`<a href="">Обновить страницу</a>`}</p>
+    ${e.detail?`<details class="err"><summary>Что именно не сработало</summary><code>${esc(e.detail)}</code></details>`:""}</div>`;
+    const b=document.getElementById("retry");if(b)b.onclick=()=>{app.innerHTML=`<div class="loading">Загрузка…</div>`;route()}}
 }
 document.getElementById("logout").onclick=async()=>{try{await api("logout",{})}catch(e){}ME=null;clearLocal();route()};
 
@@ -17,5 +20,14 @@ document.getElementById("logout").onclick=async()=>{try{await api("logout",{})}c
   b.onclick=()=>{const t=isDark()?"light":"dark";root.dataset.theme=t;try{localStorage.setItem("theme",t)}catch(e){}paint()};
 })();
 
-(async()=>{try{ME=(await api("me")).user;if(ME&&nextUrl()){location.replace(nextUrl());return}}catch(e){app.innerHTML=`<div class="card narrow"><div class="msg">${esc(e.message)}</div></div>`;return}route()})();
+/* первая загрузка: узнаём, кто вошёл. Если связи нет — та же подсказка с кнопкой повтора */
+(async function boot(){
+  try{ME=(await api("me")).user;if(ME&&nextUrl()){location.replace(nextUrl());return}}
+  catch(e){app.innerHTML=`<div class="card narrow"><div class="msg">${esc(e.message)}</div>
+    <p class="hint">${isNet(e)?`<button class="btn" type="button" id="retry">Попробовать снова</button><span class="muted"> Если не помогает — выключите и включите интернет или откройте кабинет с другого устройства.</span>`:`<a href="">Обновить страницу</a>`}</p>
+    ${e.detail?`<details class="err"><summary>Что именно не сработало</summary><code>${esc(e.detail)}</code></details>`:""}</div>`;
+    const b=document.getElementById("retry");if(b)b.onclick=()=>{app.innerHTML=`<div class="loading">Загрузка…</div>`;boot()};
+    return}
+  route();
+})();
 })();
