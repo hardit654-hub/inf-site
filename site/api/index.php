@@ -817,6 +817,23 @@ case 'student_solved':
     foreach (solved_map($id) as $k => $a) $m[$k] = $a;
     out(['ok' => true, 'solved' => (object)$m]);
 
+case 'student_progress':
+    // учителю: весь прогресс ученика по всем курсам сразу (карточка «Прогресс»)
+    need_teacher();
+    $id = (int)($_GET['id'] ?? 0);
+    if (!one("SELECT id FROM inf_users WHERE id = ? AND role = 'student'", [$id])) fail('Ученик не найден', 404);
+    $res = [];
+    foreach (q('SELECT ckey, data, updated FROM inf_progress WHERE user_id = ?', [$id])->fetchAll() as $r) {
+        $d = json_decode($r['data'], true);
+        $st = is_array($d) && isset($d['st']) && is_array($d['st']) ? $d['st'] : [];
+        if (!is_array($st)) $st = [];
+        $res[$r['ckey']] = ['st' => (object)$st, 'updated' => (int)$r['updated']];
+    }
+    $solved = [];  // когда задача была решена впервые (время монетки)
+    foreach (q('SELECT ckey, sid, created FROM inf_coins WHERE user_id = ? ORDER BY created', [$id])->fetchAll() as $c)
+        if (!isset($solved[$c['ckey'] . '|' . $c['sid']])) $solved[$c['ckey'] . '|' . $c['sid']] = (int)$c['created'];
+    out(['ok' => true, 'progress' => (object)$res, 'solved' => (object)$solved]);
+
 case 'student_create':
     need_post();
     need_teacher();

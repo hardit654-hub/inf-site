@@ -350,6 +350,33 @@ a.sk-t:hover{border-color:var(--ink)}
 .hwd.today{box-shadow:inset 0 0 0 2px var(--amber)}
 .hwd b{position:absolute;top:-5px;right:-3px;min-width:18px;height:18px;border-radius:9px;background:var(--green);color:#0f2a12;font:700 11px var(--f-mono);display:flex;align-items:center;justify-content:center;padding:0 4px}
 .hwx{display:block;margin:10px auto 0}
+
+/* ---------- карточка ученика «что сделано в курсах» ---------- */
+.sc-card{margin-bottom:16px}
+.sc-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.sc-head h2{margin:0}
+.sc-sum{margin:12px 0 4px;font-size:14.5px;color:var(--muted)}
+.sc-sum b{color:var(--ink);font-variant-numeric:tabular-nums}
+.sc-c{margin-top:10px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:10px 14px}
+.sc-c>summary{display:flex;align-items:center;gap:10px;flex-wrap:wrap;cursor:pointer;list-style:none}
+.sc-c>summary::-webkit-details-marker,.sc-l>summary::-webkit-details-marker{display:none}
+.sc-c>summary::before,.sc-l>summary::before{content:"›";display:inline-block;width:12px;color:var(--muted);transition:transform .15s}
+.sc-c[open]>summary::before,.sc-l[open]>summary::before{transform:rotate(90deg)}
+.sc-c>summary b{font-size:15px}
+.sc-l{margin:8px 0 0 12px;padding:8px 12px;border-left:2px solid var(--line);border-radius:0 10px 10px 0}
+.sc-l>summary{display:flex;align-items:center;gap:10px;flex-wrap:wrap;cursor:pointer;list-style:none;font-size:14px}
+.sc-l>summary b{font-weight:500}
+.sc-tasks{list-style:none;margin:8px 0 2px;padding:0;display:flex;flex-direction:column;gap:6px}
+.sc-task{display:flex;gap:10px;align-items:flex-start;padding:6px 8px;border-radius:8px;border:1px solid transparent}
+.sc-task.ok{background:var(--green-soft)}
+.sc-task.bad{background:var(--red-soft)}
+.sc-tn{flex:none;width:24px;font:600 12px var(--f-mono);color:var(--muted);text-align:right;padding-top:2px}
+.sc-tb{display:flex;flex-direction:column;gap:2px;min-width:0}
+.sc-tb a{font-size:14px;color:var(--ink);text-decoration:none;border-bottom:1px dotted var(--line)}
+.sc-tb a:hover{color:var(--green-ink);border-bottom-color:var(--green)}
+.sc-task.ok .sc-tb a{color:var(--green-ink)}
+.sc-tb small{font-size:12.5px;color:var(--muted);line-height:1.45;word-break:break-word}
+.sc-rest{margin:8px 0 0;font-size:12.5px}
 </style>
 </head>
 <body>
@@ -680,14 +707,14 @@ function bindCopy(){const b=document.getElementById("cp");if(!b)return;b.onclick
 function paneStudents(cred){
   const pane=document.getElementById("pane");
   const V=visible();
-  pane.innerHTML=`<datalist id="grplist">${groups().map(([g])=>`<option value="${esc(g)}">`).join("")}</datalist>${filterBar(true)}<div id="editslot"></div>
+  pane.innerHTML=`<datalist id="grplist">${groups().map(([g])=>`<option value="${esc(g)}">`).join("")}</datalist>${filterBar(true)}<div id="editslot"></div><div id="scslot">${SC_ID?scCard():""}</div>
    <div class="card"><h2>Ученики · ${esc(fLabel())} · ${V.length}</h2>
     ${V.length?`<div class="bulk" id="bulk"><span class="bn" id="bn">Отметьте учеников галочками, чтобы перенести сразу нескольких</span>
      <span class="bacts"><button class="btn small" type="button" data-bcat="Школа" disabled>→ Школа</button><button class="btn small" type="button" data-bcat="Репетиторство" disabled>→ Репетиторство</button>
      <span class="bgrp"><input id="bg" list="grplist" placeholder="10 класс" aria-label="Класс для выбранных"><button class="btn ghost small" type="button" id="bgb" disabled>Поставить класс</button></span></span></div>`:""}
     <div class="tbl-wrap"><table><thead><tr><th class="ck">${V.length?'<input type="checkbox" id="ckall" aria-label="Отметить всех">':""}</th><th>Имя</th><th class="hide-sm">Логин</th><th>Категория и класс</th><th>Монетки</th><th>Занятия и ДЗ</th><th class="hide-sm">Был на сайте</th><th></th></tr></thead><tbody>
     ${V.length?V.map(s=>`<tr><td class="ck"><input type="checkbox" class="ck1" value="${s.id}" aria-label="Отметить: ${esc(s.name)}"></td><td>${esc(s.name)}${s.chat_ban?` <span class="chip2 wait">бан в чате</span>`:""}</td><td class="mono hide-sm">${esc(s.login)}</td><td><span class="mv">${CATS.map(c=>`<button type="button" data-mv="${s.id}" data-cat="${c}" aria-pressed="${catOf(s)===c}">${c}</button>`).join("")}</span>${grpOf(s)?`<div class="muted mvg">${esc(grpOf(s))}</div>`:""}</td><td><span class="ccell">${COIN}${s.coins||0}</span></td><td class="sum">${s.info&&s.info.schedule.length?s.info.schedule.map(x=>DS[x.day]+" "+x.time).join(", "):'<span class="muted">без расписания</span>'}<br>ДЗ: ${hwChip(s.info)}</td><td class="hide-sm muted">${ago(s.last_seen)}</td>
-       <td class="acts"><button class="btn small" data-info="${s.id}">Занятия и ДЗ</button><button class="btn ghost small" data-reset="${s.id}">Новый пароль</button><button class="btn ${s.chat_ban?"":"danger "}small" data-ban="${s.id}" title="Запретить писать в чат сайта">${s.chat_ban?"Снять бан":"Бан"}</button><button class="btn danger small" data-del="${s.id}">Удалить</button></td></tr>`).join("")
+       <td class="acts"><button class="btn small" data-info="${s.id}">Занятия и ДЗ</button><button class="btn ghost small" data-prog="${s.id}">Прогресс</button><button class="btn ghost small" data-reset="${s.id}">Новый пароль</button><button class="btn ${s.chat_ban?"":"danger "}small" data-ban="${s.id}" title="Запретить писать в чат сайта">${s.chat_ban?"Снять бан":"Бан"}</button><button class="btn danger small" data-del="${s.id}">Удалить</button></td></tr>`).join("")
      :`<tr><td colspan="8" class="empty">${STUDENTS.length?"В этой группе пока никого.":"Пока никого. Добавьте первого ученика выше."}</td></tr>`}
     </tbody></table></div></div>
    <div class="card"><h2>Добавить ученика</h2><p class="sub">Логин придумается сам из имени, пароль — случайный.</p>
@@ -704,6 +731,8 @@ function paneStudents(cred){
       <div class="field" style="flex:0 1 140px"><label for="ca">Монеток</label><input id="ca" type="number" value="5" step="1" min="-1000" max="1000" required></div>
       <button class="btn" id="cb">Начислить</button></div><div id="cm" hidden></div></form></div>`:""}`;
   bindCopy();bindFilter(()=>paneStudents());bindMove();
+  pane.querySelectorAll("[data-prog]").forEach(btn=>btn.onclick=()=>showCard(+btn.dataset.prog));
+  if(SC_ID&&!SC)loadCard(SC_ID);  // карточка открыта, но данные ещё не пришли
   const f=document.getElementById("af"),m=document.getElementById("am"),b=document.getElementById("ab");
   f.onsubmit=async e=>{e.preventDefault();msg(m,"");setBusy(b,true,"Добавляем…");
     try{const j=await api("student_create",{name:f.an.value,login:f.al.value,note:f.ao.value,cat:f.aca.value});
@@ -1101,7 +1130,93 @@ async function paneTrips(){
   pane.querySelectorAll("[data-tripdel]").forEach(b=>b.onclick=async()=>{
     if(!confirm("Удалить заявку безвозвратно?"))return;
     try{await api("trip_delete",{id:+b.dataset.tripdel});paneTrips()}catch(e){alert(e.message)}});
-}/* ---------- маршрут ---------- */
+}/* ---------- карточка ученика: что он сделал во всех курсах сразу ---------- */
+let SC_ID=0, SC=null, SC_CAT=[];  // кто открыт и его данные (только просмотр, ничего не меняет)
+const scDay=ts=>{if(!ts)return"";const d=new Date(ts*1000),n=new Date();
+  const dm=Math.floor((new Date(n.toDateString())-new Date(d.toDateString()))/864e5);
+  if(dm<=0)return"сегодня";if(dm===1)return"вчера";if(dm<7)return dm+" дн. назад";
+  return d.toLocaleDateString("ru-RU",{day:"numeric",month:"short"})+(d.getFullYear()!==n.getFullYear()?" "+d.getFullYear():"")};
+/* номер задачи внутри урока = позиция ключа шага (как в движке курса) */
+function scPos(l,k){const n=l.keys?l.keys.indexOf(String(k))+1:(/^\d+$/.test(String(k))?+k:0);return n>0?n:0}
+function scStat(l,st){
+  let done=0,total=0,att=0;
+  l.steps.forEach((t,i)=>{if(t!=="task")return;total++;
+    const x=st[l.num+"/"+K(l,i)]||{};if(x.ok)done++;if(x.att)att++});
+  return{done,total,att};
+}
+const scTouched=(l,st)=>l.steps.some((t,i)=>t==="task"&&((st[l.num+"/"+K(l,i)]||{}).att));
+/* одна задача: подпись, состояние, ответ, когда решена, ссылка на неё */
+function scTask(c,l,i,k,st,key){
+  const x=st[l.num+"/"+k]||{},cls=x.ok?"ok":(x.att?"bad":""),n=scPos(l,k)||i+1,a=ansText(x.v);
+  const bits=[
+    (x.ok?"решено":x.att?"не решено":"не начинал")+(x.att?", попыток "+x.att:""),
+    x.ok?(SC.solved[key]?scDay(SC.solved[key]):"когда решена — неизвестно"):"",
+    a?"ответ: "+a:"",
+    x.rev?"смотрел ответ":""].filter(Boolean);
+  const label=(l.labels||[])[i]||"";
+  const href=c.url+(c.key.match(/-s(\d+)$/)?("?s="+c.key.match(/-s(\d+)$/)[1]):"")+"#"+l.num+"-"+n;
+  return `<li class="sc-task ${cls}"><span class="sc-tn">${n}</span>
+    <span class="sc-tb"><a href="${esc(href)}" target="_blank" rel="noopener">${label?esc(label):"Задача "+n}</a><small>${esc(bits.join(" · "))}</small></span></li>`;
+}
+function scLesson(c,l,st){
+  const k=scStat(l,st);
+  const all=l.steps.map((t,i)=>t==="task"?{i,k:K(l,i)}:null).filter(Boolean);
+  // показываем только задачи, которые ученик открывал: остальные — числом внизу
+  const seen=all.filter(t=>((st[l.num+"/"+t.k]||{}).att));
+  const rest=all.length-seen.length;
+  return `<details class="sc-l"${k.done<k.total?" open":""}><summary>
+     <b>${esc(LN(l)+" "+l.title)}</b>
+     <span class="chip2${k.total&&k.done===k.total?" ok":""}">${k.done}/${k.total} задач</span>
+     ${k.att>k.done?`<span class="muted">начинал, но не решил: ${k.att-k.done}</span>`:""}</summary>
+    ${seen.length?`<ul class="sc-tasks">${seen.map(t=>scTask(c,l,t.i,t.k,st,c.key+"|"+l.num+"/"+t.k)).join("")}</ul>`:`<p class="muted">Ни одной задачи ещё не открывал.</p>`}
+    ${rest?`<p class="muted sc-rest">Не открывал: ${rest} ${rest===1?"задача":"задач"} этого урока.</p>`:""}</details>`;
+}
+/* карточка целиком: сводка по курсам + раскрытые курсы с уроками и задачами */
+function scCard(){
+  if(!SC_ID)return"";
+  const s=STUDENTS.find(x=>x.id===SC_ID);
+  const head=(body)=>`<div class="card edit sc-card" id="scard"><div class="sc-head">
+     <h2>${esc(s?s.name:"Ученик")}: что сделано в курсах</h2>
+     <button class="btn ghost small" type="button" id="scclose">Закрыть</button></div>
+     <p class="sub">Только просмотр: здесь нельзя ничего изменить. Задачи, которые ученик ещё не открывал, не показаны.</p>${body}</div>`;
+  if(!SC)return head(`<div class="loading">Загрузка…</div>`);
+  const rows=SC_CAT.map(c=>{
+    const p=SC.progress[c.key],st=(p&&p.st)||{};
+    const all=c.lessons.filter(l=>l.steps.includes("task"));
+    const L=all.filter(l=>scTouched(l,st));
+    let d=0,t=0;all.forEach(l=>{const k=scStat(l,st);d+=k.done;t+=k.total});
+    return{c,st,L,left:all.length-L.length,d,t,upd:p?p.updated:0};
+  }).filter(r=>r.L.length);
+  const sum=rows.reduce((a,r)=>{a.d+=r.d;a.t+=r.t;return a},{d:0,t:0});
+  const body=rows.length?`<p class="sc-sum">Начато курсов: <b>${rows.length}</b> · решено задач: <b>${sum.d}</b> из <b>${sum.t}</b> <span class="muted">(в начатых курсах)</span></p>
+     ${rows.map(r=>`<details class="sc-c"${r.d<r.t?" open":""}><summary>
+        <b>${esc(r.c.title)}</b><span class="chip2${r.t&&r.d===r.t?" ok":""}">${r.d}/${r.t} задач</span>
+        ${r.upd?`<span class="muted">последнее изменение ${esc(scDay(r.upd))}</span>`:""}</summary>
+        ${r.L.map(l=>scLesson(r.c,l,r.st)).join("")}
+        ${r.left?`<p class="muted" style="margin:10px 0 2px">Ещё уроков не начато: ${r.left}</p>`:""}
+      </details>`).join("")}`
+    :`<div class="empty">Ученик пока не решал задачи ни в одном курсе.</div>`;
+  return head(body);
+}
+/* данные ученика: подставляются в уже показанную карточку */
+async function loadCard(id){
+  try{SC=await api("student_progress",null,{id})}
+  catch(e){const c=document.getElementById("scard");
+    if(c&&SC_ID===id)c.innerHTML=`<div class="msg">${esc(e.message)}</div>`;return}
+  if(SC_ID!==id)return;  // пока грузили, открыли другого ученика или закрыли
+  const c=document.getElementById("scard");if(c)c.outerHTML=scCard();bindScCard();
+}
+/* открыть карточку: показываем сразу, потом подставляем данные */
+async function showCard(id){
+  if(!STUDENTS.some(x=>x.id===id))return;
+  SC_ID=id;SC=null;SC_CAT=await catalog();paneStudents();loadCard(id);
+}
+function bindScCard(){
+  const c=document.getElementById("scard");if(!c)return;
+  const b=document.getElementById("scclose");if(b)b.onclick=()=>{SC_ID=0;SC=null;paneStudents()};
+  c.scrollIntoView({behavior:"smooth",block:"start"});
+}
+/* ---------- маршрут ---------- */
 async function route(){
   header();
   try{

@@ -34,14 +34,14 @@ function bindCopy(){const b=document.getElementById("cp");if(!b)return;b.onclick
 function paneStudents(cred){
   const pane=document.getElementById("pane");
   const V=visible();
-  pane.innerHTML=`<datalist id="grplist">${groups().map(([g])=>`<option value="${esc(g)}">`).join("")}</datalist>${filterBar(true)}<div id="editslot"></div>
+  pane.innerHTML=`<datalist id="grplist">${groups().map(([g])=>`<option value="${esc(g)}">`).join("")}</datalist>${filterBar(true)}<div id="editslot"></div><div id="scslot">${SC_ID?scCard():""}</div>
    <div class="card"><h2>Ученики · ${esc(fLabel())} · ${V.length}</h2>
     ${V.length?`<div class="bulk" id="bulk"><span class="bn" id="bn">Отметьте учеников галочками, чтобы перенести сразу нескольких</span>
      <span class="bacts"><button class="btn small" type="button" data-bcat="Школа" disabled>→ Школа</button><button class="btn small" type="button" data-bcat="Репетиторство" disabled>→ Репетиторство</button>
      <span class="bgrp"><input id="bg" list="grplist" placeholder="10 класс" aria-label="Класс для выбранных"><button class="btn ghost small" type="button" id="bgb" disabled>Поставить класс</button></span></span></div>`:""}
     <div class="tbl-wrap"><table><thead><tr><th class="ck">${V.length?'<input type="checkbox" id="ckall" aria-label="Отметить всех">':""}</th><th>Имя</th><th class="hide-sm">Логин</th><th>Категория и класс</th><th>Монетки</th><th>Занятия и ДЗ</th><th class="hide-sm">Был на сайте</th><th></th></tr></thead><tbody>
     ${V.length?V.map(s=>`<tr><td class="ck"><input type="checkbox" class="ck1" value="${s.id}" aria-label="Отметить: ${esc(s.name)}"></td><td>${esc(s.name)}${s.chat_ban?` <span class="chip2 wait">бан в чате</span>`:""}</td><td class="mono hide-sm">${esc(s.login)}</td><td><span class="mv">${CATS.map(c=>`<button type="button" data-mv="${s.id}" data-cat="${c}" aria-pressed="${catOf(s)===c}">${c}</button>`).join("")}</span>${grpOf(s)?`<div class="muted mvg">${esc(grpOf(s))}</div>`:""}</td><td><span class="ccell">${COIN}${s.coins||0}</span></td><td class="sum">${s.info&&s.info.schedule.length?s.info.schedule.map(x=>DS[x.day]+" "+x.time).join(", "):'<span class="muted">без расписания</span>'}<br>ДЗ: ${hwChip(s.info)}</td><td class="hide-sm muted">${ago(s.last_seen)}</td>
-       <td class="acts"><button class="btn small" data-info="${s.id}">Занятия и ДЗ</button><button class="btn ghost small" data-reset="${s.id}">Новый пароль</button><button class="btn ${s.chat_ban?"":"danger "}small" data-ban="${s.id}" title="Запретить писать в чат сайта">${s.chat_ban?"Снять бан":"Бан"}</button><button class="btn danger small" data-del="${s.id}">Удалить</button></td></tr>`).join("")
+       <td class="acts"><button class="btn small" data-info="${s.id}">Занятия и ДЗ</button><button class="btn ghost small" data-prog="${s.id}">Прогресс</button><button class="btn ghost small" data-reset="${s.id}">Новый пароль</button><button class="btn ${s.chat_ban?"":"danger "}small" data-ban="${s.id}" title="Запретить писать в чат сайта">${s.chat_ban?"Снять бан":"Бан"}</button><button class="btn danger small" data-del="${s.id}">Удалить</button></td></tr>`).join("")
      :`<tr><td colspan="8" class="empty">${STUDENTS.length?"В этой группе пока никого.":"Пока никого. Добавьте первого ученика выше."}</td></tr>`}
     </tbody></table></div></div>
    <div class="card"><h2>Добавить ученика</h2><p class="sub">Логин придумается сам из имени, пароль — случайный.</p>
@@ -58,6 +58,8 @@ function paneStudents(cred){
       <div class="field" style="flex:0 1 140px"><label for="ca">Монеток</label><input id="ca" type="number" value="5" step="1" min="-1000" max="1000" required></div>
       <button class="btn" id="cb">Начислить</button></div><div id="cm" hidden></div></form></div>`:""}`;
   bindCopy();bindFilter(()=>paneStudents());bindMove();
+  pane.querySelectorAll("[data-prog]").forEach(btn=>btn.onclick=()=>showCard(+btn.dataset.prog));
+  if(SC_ID&&!SC)loadCard(SC_ID);  // карточка открыта, но данные ещё не пришли
   const f=document.getElementById("af"),m=document.getElementById("am"),b=document.getElementById("ab");
   f.onsubmit=async e=>{e.preventDefault();msg(m,"");setBusy(b,true,"Добавляем…");
     try{const j=await api("student_create",{name:f.an.value,login:f.al.value,note:f.ao.value,cat:f.aca.value});
