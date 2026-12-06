@@ -32,7 +32,9 @@ def split_code(h):
         if '<sub>' in m.group(1) or '<sup>' in m.group(1):  # формула с основаниями систем счисления — не код
             out.append({'t':'html','v':'<p class="formula">'+re.sub(r'<br\s*/?>','<br>',m.group(1)).strip()+'</p>'})
             pos=m.end(); continue
-        code=H.unescape(re.sub(r'<br\s*/?>','\n',m.group(1))); code=re.sub(r'<[^>]+>','',code)
+        # Сначала убираем теги, потом раскрываем сущности: иначе &lt;= станет <= и
+        # вырежется как «тег» вместе со всем до ближайшего > (терялся код условий вида n<=2).
+        code=re.sub(r'<[^>]+>','',re.sub(r'<br\s*/?>','\n',m.group(1))); code=H.unescape(code)
         out.append({'t':'code','v':code.rstrip()})
         pos=m.end()
     if pos<len(h): out.append({'t':'html','v':h[pos:]})

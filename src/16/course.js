@@ -85,7 +85,7 @@ window.COURSE = {
        },
        {
         "t": "code",
-        "v": "F(n) = n,при n2;"
+        "v": "F(n) = n,при n<=2;\nF(n) = F(n-1) + F(n–2), при n>2;"
        },
        {
         "t": "html",
@@ -543,7 +543,7 @@ window.COURSE = {
          },
          {
           "t": "code",
-          "v": "from functools import *\n\n@lru_cache(None)\ndef g(n):\n    if n = 10:\n        return g(n - 2) + 1\n\n@lru_cache(None)\ndef f(n):\n    return 2 * (g(n - 3) + 8)\n\n# Вычисляем значения функций от базы рекурсии до нужного значения\nfor i in range(10, 15548):\n    f(i)\n    g(i)\n\nprint(f(15548))"
+          "v": "from functools import *\n\n@lru_cache(None)\ndef g(n):\n    if n < 10:  # база рекурсии\n        return 2 * n\n    if n >= 10:\n        return g(n - 2) + 1\n\n@lru_cache(None)\ndef f(n):\n    return 2 * (g(n - 3) + 8)\n\n# Вычисляем значения функций от базы рекурсии до нужного значения\nfor i in range(10, 15548):\n    f(i)\n    g(i)\n\nprint(f(15548))"
          }
         ]
        }
@@ -639,7 +639,7 @@ window.COURSE = {
        },
        {
         "t": "code",
-        "v": "from functools import lru_cache\n\n@lru_cache(None)\ndef G(n):\n    if n >= 248045:\n        return n / 20 + 28\n    if n = 19:\n        return F(n - 4) + 3580\n    if n < 19:\n        return 6 * (G(n - 7) - 36)\n\nfor i in range(248045, 0, -1):\n    G(i)"
+        "v": "from functools import lru_cache\n\n@lru_cache(None)\ndef G(n):\n    if n >= 248045:\n        return n / 20 + 28\n    if n < 248045:\n        return G(n + 9) - 4\n\n\n@lru_cache(None)\ndef F(n):\n    if n >= 19:\n        return F(n - 4) + 3580\n    if n < 19:\n        return 6 * (G(n - 7) - 36)\n\nfor i in range(248045, 0, -1):\n    G(i)"
        },
        {
         "t": "html",
@@ -655,7 +655,7 @@ window.COURSE = {
        },
        {
         "t": "code",
-        "v": "from functools import lru_cache\n\n@lru_cache(None)\ndef G(n):\n    if n >= 248045:\n        return n / 20 + 28\n    if n = 19:\n        return F(n - 4) + 3580\n    if n < 19:\n        return 6 * (G(n - 7) - 36)\n\n# Вычисляем значения функции G\nfor i in range(248045, 0, -1):\n    G(i)\n\n# Вычисляем значения функции F\nfor i in range(1, 673):\n    F(i)\n\nprint(F(673))"
+        "v": "from functools import lru_cache\n\n@lru_cache(None)\ndef G(n):\n    if n >= 248045:\n        return n / 20 + 28\n    if n < 248045:\n        return G(n + 9) - 4\n\n\n@lru_cache(None)\ndef F(n):\n    if n >= 19:\n        return F(n - 4) + 3580\n    if n < 19:\n        return 6 * (G(n - 7) - 36)\n\n# Вычисляем значения функции G\nfor i in range(248045, 0, -1):\n    G(i)\n\n# Вычисляем значения функции F\nfor i in range(1, 673):\n    F(i)\n\nprint(F(673))"
        },
        {
         "t": "html",
@@ -722,7 +722,7 @@ window.COURSE = {
          },
          {
           "t": "code",
-          "v": "from functools import lru_cache\n\n@lru_cache(None)\ndef F(n):\n    if n >= 248045:\n        return n / 20 + 28\n    if n = 19:\n        return G(n - 4) + 3\n    if n = 248045:\n        return 6 * (G(n - 1) - 36)\n\n# Вычисляем значения функции F\nfor i in range(248045, 0, -1):\n    F(i)\n\n# Вычисляем значения функции G\nfor i in range(1, 248045):\n    G(i)\n\n# Вычисляем значения функции H\nfor i in range(248045, 0, -1):\n    H(i)\n\nprint(H(6888))"
+          "v": "from functools import lru_cache\n\n@lru_cache(None)\ndef F(n):\n    if n >= 248045:\n        return n / 20 + 28\n    if n < 248045:\n        return F(n + 9) + 4\n\n\n@lru_cache(None)\ndef G(n):\n    if n >= 19:\n        return G(n - 4) + 3\n    if n < 19:\n        return 6 * (F(n - 7) - 36)\n\n@lru_cache(None)\ndef H(n):\n    if n < 248045:\n        return H(n + 1) + 3\n    if n >= 248045:\n        return 6 * (G(n - 1) - 36)\n\n# Вычисляем значения функции F\nfor i in range(248045, 0, -1):\n    F(i)\n\n# Вычисляем значения функции G\nfor i in range(1, 248045):\n    G(i)\n\n# Вычисляем значения функции H\nfor i in range(248045, 0, -1):\n    H(i)\n\nprint(H(6888))"
          }
         ]
        }
@@ -749,7 +749,7 @@ window.COURSE = {
        },
        {
         "t": "code",
-        "v": "from functools import lru_cache\n\n@lru_cache(100) # Запоминаем только 100 последних значений. Чтобы хватило памяти.\ndef F(n):\n    if n = 10:\n        return (n + 4) * F(n - 5)\n\n# Заполняем кэш от базы (n < 10) до максимального нужного n (257487)\nfor i in range(10, 257488):\n    F(i)\n\n# Вычисляем результат\nprint(  (F(257487)/683 + F(257477)/67) / F(257472)  )"
+        "v": "from functools import lru_cache\n\n@lru_cache(100) # Запоминаем только 100 последних значений. Чтобы хватило памяти.\ndef F(n):\n    if n < 10:\n        return 3\n    if n >= 10:\n        return (n + 4) * F(n - 5)\n\n# Заполняем кэш от базы (n < 10) до максимального нужного n (257487)\nfor i in range(10, 257488):\n    F(i)\n\n# Вычисляем результат\nprint(  (F(257487)/683 + F(257477)/67) / F(257472)  )"
        },
        {
         "t": "html",
@@ -773,7 +773,7 @@ window.COURSE = {
        },
        {
         "t": "code",
-        "v": "from fractions import Fraction\nfrom functools import lru_cache\n\n@lru_cache(100) # Запоминаем только 100 последних значений. Чтобы хватило памяти.\ndef F(n):\n    if n = 10:\n        return (n + 4) * F(n - 5)\n\n# Заполняем кэш от базы (n < 10) до максимального нужного n (257487)\nfor i in range(10, 257488):\n    F(i)\n\n# Вычисляем результат\nprint(  Fraction(Fraction(F(257487), 683) + Fraction(F(257477), 67), F(257472))  ) \n\n# 24994252796625"
+        "v": "from fractions import Fraction\nfrom functools import lru_cache\n\n@lru_cache(100) # Запоминаем только 100 последних значений. Чтобы хватило памяти.\ndef F(n):\n    if n < 10:\n        return 3\n    if n >= 10:\n        return (n + 4) * F(n - 5)\n\n# Заполняем кэш от базы (n < 10) до максимального нужного n (257487)\nfor i in range(10, 257488):\n    F(i)\n\n# Вычисляем результат\nprint(  Fraction(Fraction(F(257487), 683) + Fraction(F(257477), 67), F(257472))  ) \n\n# 24994252796625"
        },
        {
         "t": "html",
@@ -1188,7 +1188,7 @@ window.COURSE = {
        },
        {
         "t": "code",
-        "v": "F(n) = n, при n < 9."
+        "v": "F(n) = n, при n < 10;\nF(n) = (n % 10) × F(n // 10), если n > 9."
        },
        {
         "t": "html",
@@ -1387,7 +1387,7 @@ window.COURSE = {
        },
        {
         "t": "code",
-        "v": "from threading import *\nfrom sys import *\n\nsetrecursionlimit(10 ** 9)\nstack_size(1024 * 1024 * 200)  # 200 Мбайт\n\n\ndef F(n):\n    if n >= 19:\n        return F(n - 4) + 4568\n    if n = 248045:\n        return n / 20 + 86\n    if n < 248045:\n        return G(n + 9) - 4\n\n\ndef main():\n    print(F(673))\n\n\nThread(target=main).start()"
+        "v": "from threading import *\nfrom sys import *\n\nsetrecursionlimit(10 ** 9)\nstack_size(1024 * 1024 * 200)  # 200 Мбайт\n\n\ndef F(n):\n    if n >= 19:\n        return F(n - 4) + 4568\n    if n < 19:\n        return 6 * (G(n - 7) - 68)\n\n\ndef G(n):\n    if n >= 248045:\n        return n / 20 + 86\n    if n < 248045:\n        return G(n + 9) - 4\n\n\ndef main():\n    print(F(673))\n\n\nThread(target=main).start()"
        },
        {
         "t": "html",
@@ -1395,7 +1395,7 @@ window.COURSE = {
        },
        {
         "t": "code",
-        "v": "def F(n):\n    if n >= 19:\n        return F(n - 4) + 4568\n    if n = 248045:\n        return n / 20 + 86\n    if n < 248045:\n        return G(n + 9) - 4"
+        "v": "def F(n):\n    if n >= 19:\n        return F(n - 4) + 4568\n    if n < 19:\n        return 6 * (G(n - 7) - 68)\n\n\ndef G(n):\n    if n >= 248045:\n        return n / 20 + 86\n    if n < 248045:\n        return G(n + 9) - 4"
        },
        {
         "t": "html",
@@ -1419,7 +1419,7 @@ window.COURSE = {
        },
        {
         "t": "code",
-        "v": "from threading import *\nfrom sys import *\n\nsetrecursionlimit(10 ** 9)\nstack_size(1024 * 1024 * 200)  # 200 Мбайт\n\n\ndef F(n):\n    if n >= 19:\n        return F(n - 4) + 4568\n    if n = 248045:\n        return n / 20 + 86\n    if n < 248045:\n        return G(n + 9) - 4\n\n\ndef main():\n    print(F(673))\n\n\nThread(target=main).start()"
+        "v": "from threading import *\nfrom sys import *\n\nsetrecursionlimit(10 ** 9)\nstack_size(1024 * 1024 * 200)  # 200 Мбайт\n\n\ndef F(n):\n    if n >= 19:\n        return F(n - 4) + 4568\n    if n < 19:\n        return 6 * (G(n - 7) - 68)\n\n\ndef G(n):\n    if n >= 248045:\n        return n / 20 + 86\n    if n < 248045:\n        return G(n + 9) - 4\n\n\ndef main():\n    print(F(673))\n\n\nThread(target=main).start()"
        }
       ]
      },
@@ -1466,7 +1466,7 @@ window.COURSE = {
        },
        {
         "t": "html",
-        "v": "<p class=\"formula\">F(n) = n<sup>n</sup>, если n >450000; F(n) = 3n + F(n + 14) + 2·F(n + 7), если n ≤ 450000.</p>"
+        "v": "<p class=\"formula\">F(n) = n<sup>n</sup>, если n &gt; 450000; F(n) = 3n + F(n + 14) + 2·F(n + 7), если n ≤ 450000.</p>"
        },
        {
         "t": "html",
@@ -1499,7 +1499,7 @@ window.COURSE = {
        },
        {
         "t": "code",
-        "v": "from sys import*\nfrom threading import *\nsetrecursionlimit(10 ** 9)\nstack_size(200 * 1024 * 1024)\n\n\ndef f(n):\n    if n = 10:\n        return (n+4) * f(n-5)\n\ndef main():\n    print(  (f(257487)/683 + f(257477)/67) / f(257472)  )\n\n\nThread(target=main).start()"
+        "v": "from sys import*\nfrom threading import *\nsetrecursionlimit(10 ** 9)\nstack_size(200 * 1024 * 1024)\n\n\ndef f(n):\n    if n < 10:\n        return 3\n    if n >= 10:\n        return (n+4) * f(n-5)\n\ndef main():\n    print(  (f(257487)/683 + f(257477)/67) / f(257472)  )\n\n\nThread(target=main).start()"
        },
        {
         "t": "html",
@@ -1523,7 +1523,7 @@ window.COURSE = {
        },
        {
         "t": "code",
-        "v": "from fractions import *  # Добавляем импорт\nfrom sys import*\nfrom threading import *\nsetrecursionlimit(10 ** 9)\nstack_size(200 * 1024 * 1024)\n\n\ndef f(n):\n    if n = 10:\n        return (n+4) * f(n-5)\n\ndef main():\n    print(  Fraction(Fraction(f(257487), 683) + Fraction(f(257477), 67) , f(257472))  )\n\n\nThread(target=main).start()"
+        "v": "from fractions import *  # Добавляем импорт\nfrom sys import*\nfrom threading import *\nsetrecursionlimit(10 ** 9)\nstack_size(200 * 1024 * 1024)\n\n\ndef f(n):\n    if n < 10:\n        return 3\n    if n >= 10:\n        return (n+4) * f(n-5)\n\ndef main():\n    print(  Fraction(Fraction(f(257487), 683) + Fraction(f(257477), 67) , f(257472))  )\n\n\nThread(target=main).start()"
        },
        {
         "t": "html",
@@ -1623,7 +1623,7 @@ window.COURSE = {
         "v": [
          {
           "t": "code",
-          "v": "from fractions import *\nfrom sys import *\nfrom threading import *\n\nsetrecursionlimit(10 ** 9)\nstack_size(200 * 1024 * 1024)\n\n\ndef f(n):\n    if n = 10:\n        return (n + 4) * f(n - 5)\n\n\ndef main():\n    print(Fraction(Fraction(f(257487), 1000) + Fraction(f(257477), 1000), f(257472)))\n\n\nThread(target=main).start()"
+          "v": "from fractions import *\nfrom sys import *\nfrom threading import *\n\nsetrecursionlimit(10 ** 9)\nstack_size(200 * 1024 * 1024)\n\n\ndef f(n):\n    if n < 10:\n        return 3\n    if n >= 10:\n        return (n + 4) * f(n - 5)\n\n\ndef main():\n    print(Fraction(Fraction(f(257487), 1000) + Fraction(f(257477), 1000), f(257472)))\n\n\nThread(target=main).start()"
          },
          {
           "t": "html",

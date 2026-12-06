@@ -147,7 +147,11 @@ def to_blocks(h):
 
 
 def blocks(h):
-    h = red(html.unescape(h or ""))
+    # Куски кода не пропускаем через html.unescape: иначе &lt;= превращается в «<=»,
+    # и strip в split_code вырезает всё от «<» до ближайшего «>» (пропадала строка
+    # «F(n) = F(n-1) + F(n-2), при n>2» и знаки сравнения в коде).
+    parts = re.split(r"(<pre>.*?</pre>)", h or "", flags=re.S)
+    h = "".join(p if p.startswith("<pre>") else red(html.unescape(p)) for p in parts)
     h = strip_attrs(strip_media(clean_watermark(h)))
     h = re.sub(r"<p[^>]*>(?:\s|&nbsp;|<br\s*/?>)*</p>", "", h)
     return to_blocks(h.strip())
