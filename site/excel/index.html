@@ -227,6 +227,10 @@ body.isclosed{overflow:hidden}
 .mrow select.ok{border-color:var(--green);background:var(--green-soft)}
 .mrow select.bad{border-color:var(--bad)}
 @media(max-width:640px){.mrow{grid-template-columns:1fr;gap:6px}.mrow .mk{text-align:left;justify-self:stretch}}
+/* порядок действий в разборе: кружок с номером над операцией */
+.expr{font:16px/2 var(--f-body);background:var(--code-bg);border:1px solid var(--line);border-radius:6px;padding:14px 16px 8px;margin:8px 0;overflow-x:auto;white-space:normal}
+.ord{position:relative;display:inline-block;padding:0 4px;font-weight:600}
+.ord i{position:absolute;left:50%;top:-1.25em;transform:translateX(-50%);width:17px;height:17px;font:700 11px/15px var(--f-body);font-style:normal;text-align:center;color:var(--accent);background:var(--bg);border:1px solid var(--accent);border-radius:50%}
 .gridwrap{overflow-x:auto;max-width:100%}
 table.g18{border-collapse:collapse;border:3px solid var(--ink);font-variant-numeric:tabular-nums}
 table.g18 td{width:46px;height:38px;text-align:center;border:1px solid var(--line-strong);font-size:16px}
