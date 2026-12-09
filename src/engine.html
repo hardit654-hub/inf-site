@@ -258,10 +258,17 @@ svg.tree text{fill:var(--ink);font:13px var(--f-mono)}
 .fields{display:flex;flex-direction:column;gap:8px}
 .frow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .frow label{font-weight:500;min-width:52px}
-.frow input{font:600 16px var(--f-mono);width:130px;max-width:100%;padding:8px 10px;border:1px solid var(--line-strong);border-radius:5px;background:var(--bg);color:var(--ink)}
-.frow input:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px var(--green-soft)}
-.frow input.ok{border-color:var(--green);background:var(--green-soft);color:var(--green-ink)}
-.frow input.bad{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}
+.frow input,.ftable input{font:600 16px var(--f-mono);width:130px;max-width:100%;padding:8px 10px;border:1px solid var(--line-strong);border-radius:5px;background:var(--bg);color:var(--ink)}
+.frow input:focus,.ftable input:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px var(--green-soft)}
+.frow input.ok,.ftable input.ok{border-color:var(--green);background:var(--green-soft);color:var(--green-ink)}
+.frow input.bad,.ftable input.bad{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}
+/* таблица с подписанными столбцами: таблица истинности, матрица смежности */
+.ftable{max-width:100%;overflow-x:auto}
+.ftable table{border-collapse:collapse}
+.ftable th,.ftable td{padding:4px 5px;text-align:left;vertical-align:middle}
+.ftable thead th{font:600 13px var(--f-body);color:var(--muted);white-space:nowrap;padding-bottom:6px}
+.ftable tbody th{font:500 15px var(--f-body);white-space:nowrap;padding-right:12px}
+.ftable input{width:84px}
 .mtxwrap{overflow-x:auto}
 table.mtx{border-collapse:separate;border-spacing:5px;margin:0 auto}
 table.mtx th{font:600 14px var(--f-mono);color:var(--muted);padding:2px 4px;text-align:center}
@@ -745,15 +752,27 @@ function choiceHTML(s,x){
 function fillHTML(s,x){
   if(s.matrix)return matrixHTML(s,x);
   const v=x.v||[];
-  let h=`<div class="quiz${x.ok?" ok":x.att&&x.last===false?" bad":""}" id="quiz"><span class="qt">${esc(s.qt||"Заполните пропуски")}</span>`+verdict(x,"Верно!","Есть ошибки — неверные поля подсвечены красным.")+`<div class="fields">`;
+  const top=`<div class="quiz${x.ok?" ok":x.att&&x.last===false?" bad":""}" id="quiz"><span class="qt">${esc(s.qt||"Заполните пропуски")}</span>`+verdict(x,"Верно!","Есть ошибки — неверные поля подсвечены красным.");
+  const cell=(f,fi,k,aria)=>{
+    const val=(v[fi]||[])[k]||"";
+    let cls="";if(x.last!=null&&val!==""&&s.answer?.[fi]?.[k]!=null)cls=eqA(val,s.answer[fi][k])?"ok":"bad";
+    if(x.ok)cls="ok";
+    return `<input id="f${fi}_${k}" data-f="${fi}" data-k="${k}" inputmode="${f.txt?"text":"numeric"}" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(val)}" class="${cls}" ${x.ok?"readonly":""} aria-label="${esc(aria)}">`;
+  };
+  /* табличный вид: подписаны и строки, и столбцы (таблица истинности, матрица смежности) */
+  if(s.cols&&s.cols.length){
+    let h=top+`<div class="ftable"><table><thead><tr><th></th>${s.cols.map(c=>`<th scope="col">${esc(c)}</th>`).join("")}</tr></thead><tbody>`;
+    s.fields.forEach((f,fi)=>{
+      h+=`<tr><th scope="row">${esc(f.label)}</th>`;
+      for(let k=0;k<f.n;k++)h+=`<td>${cell(f,fi,k,(f.label||"")+", "+(s.cols[k]||"")+" =")}</td>`;
+      h+=`</tr>`;
+    });
+    return h+`</tbody></table></div>`+actions(s,x)+`</div>`;
+  }
+  let h=top+`<div class="fields">`;
   s.fields.forEach((f,fi)=>{
     h+=`<div class="frow"><label for="f${fi}_0">${esc(f.label)}</label>`;
-    for(let k=0;k<f.n;k++){
-      const val=(v[fi]||[])[k]||"";
-      let cls="";if(x.last!=null&&val!==""&&s.answer?.[fi]?.[k]!=null)cls=eqA(val,s.answer[fi][k])?"ok":"bad";
-      if(x.ok)cls="ok";
-      h+=`<input id="f${fi}_${k}" data-f="${fi}" data-k="${k}" inputmode="${f.txt?"text":"numeric"}" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(val)}" class="${cls}" ${x.ok?"readonly":""} aria-label="${esc(f.label)}${f.n>1?", значение "+(k+1):""}">`;
-    }
+    for(let k=0;k<f.n;k++)h+=cell(f,fi,k,f.label+(f.n>1?", значение "+(k+1):""));
     h+=`</div>`;
   });
   return h+`</div>`+actions(s,x)+`</div>`;
@@ -822,7 +841,7 @@ function wire(s,x){
       cb.onchange=()=>{x.v=x.v||[];(x.v[cb.dataset.f]=x.v[cb.dataset.f]||[])[cb.dataset.k]=cb.checked?"1":"";cb.closest("td").classList.remove("ok","bad");x.last=null;save()};
     });
   }else{
-    document.querySelectorAll(".frow input").forEach(inp=>{
+    document.querySelectorAll(".frow input,.ftable input").forEach(inp=>{
       inp.oninput=()=>{x.v=x.v||[];(x.v[inp.dataset.f]=x.v[inp.dataset.f]||[])[inp.dataset.k]=inp.value;inp.classList.remove("ok","bad");save()};
       inp.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();submit(s,x)}};
     });
