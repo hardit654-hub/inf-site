@@ -345,6 +345,8 @@ table.mtx td input:disabled+label{cursor:default}
 .tm.run .tl{color:var(--accent)}
 .tm.has .tv{color:var(--green-ink)}
 .tm.has .tl{color:var(--green-ink)}
+.stk{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 13px;border-radius:999px;border:1px dashed var(--line-strong);color:var(--muted);font:500 13px var(--f-body);text-decoration:none}
+.stk:hover{color:var(--ink);border-color:var(--ink-soft,var(--line-strong))}
 .fire[disabled]{cursor:default}
 .fhint{font-size:13px;color:var(--muted)}
 :root[data-theme="dark"] .fire.on{background:#3a2412;color:#ffb36b}
@@ -682,7 +684,9 @@ function fireHTML(li,si){
     hint=m?"Нажмите ещё раз, чтобы снять огонёк":n?`Уже отметили ${n} ${pplWord(n)}`:"Отметьте, если задача далась тяжело — учитель увидит"}
   else if(ME){btn=`<span class="fire${n?" has":""}" aria-label="Сложная задача: ${n}"><span class="fl">🔥</span><span>Сложная</span>${cnt}</span>`;hint=n?`Отметили ${n} ${pplWord(n)}`:"Пока никто не отметил"}
   else{btn=`<a class="fire${n?" has":""}" href="../kabinet/?next=${encodeURIComponent("../"+location.pathname.split("/").slice(-2,-1)[0]+"/"+location.search+location.hash)}"><span class="fl">🔥</span><span>Сложная задача</span>${cnt}</a>`;hint=n?`Отметили ${n} ${pplWord(n)} · войдите, чтобы отметить`:"Войдите, чтобы отметить задачу как сложную"}
-  return `<div class="firebar" id="firebar">${tmHTML()}${btn}<span class="fhint">${hint}</span></div>`;
+  const step=lessons[li].steps[si];
+  const stk=(step&&step.stepik&&ME&&ME.role==="teacher")?`<a class="stk" href="${esc(step.stepik)}" target="_blank" rel="noopener" title="Открыть это задание на Степике — видно только учителю">↗ Степик</a>`:"";
+  return `<div class="firebar" id="firebar">${tmHTML()}${btn}${stk}<span class="fhint">${hint}</span></div>`;
 }
 function paintFire(){
   const L=lessons[cur.li];if(!L||!L.steps)return;
