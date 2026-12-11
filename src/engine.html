@@ -347,6 +347,16 @@ table.mtx td input:disabled+label{cursor:default}
 .tm.has .tl{color:var(--green-ink)}
 .stk{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 13px;border-radius:999px;border:1px dashed var(--line-strong);color:var(--muted);font:500 13px var(--f-body);text-decoration:none}
 .stk:hover{color:var(--ink);border-color:var(--ink-soft,var(--line-strong))}
+.codewrap{margin:10px 0}
+.code-ed{width:100%;min-height:180px;font:14px/1.5 var(--f-mono);padding:12px 14px;border:1px solid var(--line-strong);border-radius:6px;background:var(--code-bg);color:var(--ink);resize:vertical;tab-size:4}
+.code-ed:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--green-soft)}
+.runres:empty{display:none}
+.tres{padding:8px 11px;border-radius:6px;margin:6px 0;font-size:14px}
+.tres.ok{background:var(--green-soft);color:var(--green-ink)}
+.tres.bad{background:var(--bad-soft);color:var(--bad)}
+.tdiff{margin-top:6px;font-size:13px;color:var(--ink)}
+.tdiff div{margin:2px 0}
+.tdiff code{font-family:var(--f-mono);white-space:pre-wrap}
 .fire[disabled]{cursor:default}
 .fhint{font-size:13px;color:var(--muted)}
 :root[data-theme="dark"] .fire.on{background:#3a2412;color:#ffb36b}
@@ -530,7 +540,7 @@ const ICON={
   dl:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v8M4.5 6.8 8 10.3l3.5-3.5M2.5 13.5h11"/></svg>',
   lock:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3.5" y="7" width="9" height="6.5" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>'
 };
-const isTask=s=>s.type==="choice"||s.type==="fill"||s.type==="match";
+const isTask=s=>s.type==="choice"||s.type==="fill"||s.type==="match"||s.type==="code";
 const lessons=[];
 SECS.forEach((sec,i)=>{sec.idx=i;sec.off=lessons.length;sec.lessons.forEach(L=>{L.sec=sec;L.ckey=sec.key;lessons.push(L)})});
 /* стабильные ключи шагов: вставленные шаги имеют свой key, остальные нумеруются по порядку без них,
@@ -730,6 +740,7 @@ function render(){
   if(s.type==="choice") h+=choiceHTML(s,x);
   if(s.type==="fill") h+=fillHTML(s,x);
   if(s.type==="match") h+=matchHTML(s,x);
+  if(s.type==="code") h+=codeHTML(s,x);
   $("step").innerHTML=h;
   const prev=prevPos(), next=nextPos();
   $("foot").innerHTML=`${prev?`<button class="btn ghost" id="prev">${ICON.prev}Назад</button>`:"<span></span>"}${next?`<button class="btn" id="next">${next.li!==cur.li?"Следующий урок":"Следующий шаг"}${ICON.next}</button>`:`<span class="soon">Это последний шаг раздела</span>`}
@@ -838,6 +849,67 @@ function matrixHTML(s,x){
   });
   return h+`</tbody></table></div>`+actions(s,x)+`</div>`;
 }
+/* ---------- задачи с кодом: Python в браузере (Skulpt) ---------- */
+let SKP=null,CODE_MSG=null;
+function loadSkulpt(){
+  if(SKP)return SKP;
+  SKP=new Promise((res,rej)=>{
+    const a=document.createElement("script");
+    a.src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt.min.js";
+    a.onload=()=>{
+      const b=document.createElement("script");
+      b.src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt-stdlib.js";
+      b.onload=()=>res(); b.onerror=()=>rej(new Error("stdlib"));
+      document.head.appendChild(b);
+    };
+    a.onerror=()=>rej(new Error("skulpt"));
+    document.head.appendChild(a);
+  });
+  return SKP;
+}
+const normOut=t=>String(t==null?"":t).replace(/\r/g,"").split("\n").map(x=>x.replace(/[ \t]+$/,"")).join("\n").replace(/\n+$/,"");
+async function runPython(code,input){
+  await loadSkulpt();
+  return new Promise(resolve=>{
+    let out="";const lines=String(input||"").split("\n");let li=0;
+    try{
+      Sk.execLimit=5000;
+      Sk.configure({
+        output:t=>{out+=t},
+        inputfun:()=>(li<lines.length?lines[li++]:""),
+        inputfunTakesPrompt:true,
+        read:p=>{const f=Sk.builtinFiles&&Sk.builtinFiles["files"][p];if(f===undefined)throw "Файл не найден: "+p;return f},
+        __future__:Sk.python3
+      });
+    }catch(e){return resolve({ok:false,out,err:"Python не загрузился"})}
+    Sk.misceval.asyncToPromise(()=>Sk.importMainWithBody("<stdin>",false,code,true))
+      .then(()=>resolve({ok:true,out}))
+      .catch(e=>resolve({ok:false,out,err:(e&&e.toString?e.toString():String(e))}));
+  });
+}
+async function runTests(s,code){
+  const tests=s.tests||[];
+  if(!tests.length)return{ok:true,html:""};
+  let rows="",allOk=true;
+  for(let i=0;i<tests.length;i++){
+    const t=tests[i];
+    let r;
+    try{r=await runPython(code,t.in||"")}catch(e){r={ok:false,out:"",err:"Не удалось загрузить Python. Проверьте интернет и попробуйте ещё раз."}}
+    const got=normOut(r.out),exp=normOut(t.out||"");
+    const pass=r.ok&&got===exp;
+    if(!pass)allOk=false;
+    rows+=`<div class="tres ${pass?"ok":"bad"}">${pass?"✓":"✗"} Тест ${i+1} из ${tests.length}${pass?"":`<div class="tdiff">${t.in?`<div><b>Вход:</b> <code>${esc(t.in)}</code></div>`:""}<div><b>Ожидалось:</b> <code>${esc(t.out||"")}</code></div><div><b>Получилось:</b> <code>${esc(r.ok?got:(r.err||""))}</code></div></div>`}</div>`;
+    if(!pass)break;
+  }
+  return{ok:allOk,html:rows};
+}
+function codeHTML(s,x){
+  const v=typeof x.v==="string"?x.v:(s.starter||"");
+  const msg=(CODE_MSG&&CODE_MSG.k===cur.li+"-"+cur.si)?CODE_MSG.html:"";
+  return `<div class="quiz${x.ok?" ok":x.att&&x.last===false?" bad":""}" id="quiz"><span class="qt">Напишите программу</span>`+verdict(x,"Верно — все тесты пройдены!","Программа пока не проходит все тесты.")+
+    `<div class="codewrap"><textarea class="code-ed" id="ced" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Код программы"${x.ok?" readonly":""}>${esc(v)}</textarea></div>`+
+    `<div class="runres" id="runres">${msg}</div>`+actions(s,x)+`</div>`;
+}
 function matchHTML(s,x){
   const v=x.v||[];
   let h=`<div class="quiz${x.ok?" ok":x.att&&x.last===false?" bad":""}" id="quiz"><span class="qt">Сопоставьте значения из двух списков</span>`+verdict(x,"Верно!","Есть ошибки — неверные пары подсвечены красным.")+`<div class="mlist">`;
@@ -850,13 +922,13 @@ function matchHTML(s,x){
 }
 function actions(s,x){
   let h=`<div class="qact">`;
-  h+=x.ok?`<button class="btn ghost" id="again">Решить снова</button>`:`<button class="btn" id="send">Отправить</button>`;
+  h+=x.ok?`<button class="btn ghost" id="again">Решить снова</button>`:`<button class="btn" id="send">${s.type==="code"?"Проверить":"Отправить"}</button>`;
   if(x.att) h+=`<span class="att">Неверных попыток: ${x.att}</span>`;
   if(!x.ok){const c=x.rev?0:Math.max(0,3-(x.att||0));h+=`<span class="cprize${c?"":" zero"}" title="3 монетки за решение, −1 за каждую неверную попытку">${COIN_SVG}${c?"За решение: "+c:x.rev?"Ответ показан — без монеток":"Монеток уже не будет"}</span>`}
   if(!x.ok&&x.att>=3&&!x.rev) h+=`<button class="btn warn" id="showans">Показать ответ</button>`;
   h+=`</div>`;
   if(x.rev){
-    const a=s.type==="choice"?(s.multi?s.answer.map(i=>esc(s.options[i])).join("<br>"):esc(s.options[s.answer])):s.type==="match"?s.items.map((it,i)=>it+" — "+esc(s.options[s.answer[i]])).join("<br>"):s.answer?.length?s.fields.map((f,i)=>esc(f.label)+": <b>"+s.answer[i].map(a=>esc(String(a).split("||")[0])).join(" ")+"</b>").join("<br>"):"Ответ не задан";
+    const a=s.type==="choice"?(s.multi?s.answer.map(i=>esc(s.options[i])).join("<br>"):esc(s.options[s.answer])):s.type==="match"?s.items.map((it,i)=>it+" — "+esc(s.options[s.answer[i]])).join("<br>"):s.type==="code"?(s.solution?`<pre class="codebox">${esc(s.solution)}</pre>`:"Решение не опубликовано"):s.answer?.length?s.fields.map((f,i)=>esc(f.label)+": <b>"+s.answer[i].map(a=>esc(String(a).split("||")[0])).join(" ")+"</b>").join("<br>"):"Ответ не задан";
     h+=`<div class="reveal">Правильный ответ:<br>${a}</div>`;
   }
   return h;
@@ -884,6 +956,12 @@ function wire(s,x){
     document.querySelectorAll(".mtx input").forEach(cb=>{
       cb.onchange=()=>{x.v=x.v||[];(x.v[cb.dataset.f]=x.v[cb.dataset.f]||[])[cb.dataset.k]=cb.checked?"1":"";cb.closest("td").classList.remove("ok","bad");x.last=null;save()};
     });
+  }else if(s.type==="code"){
+    const ta=$("ced");
+    if(ta){
+      ta.oninput=()=>{x.v=ta.value;x.last=null;save()};
+      ta.onkeydown=e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();submit(s,x)}};
+    }
   }else{
     document.querySelectorAll(".frow input,.ftable input").forEach(inp=>{
       inp.oninput=()=>{x.v=x.v||[];(x.v[inp.dataset.f]=x.v[inp.dataset.f]||[])[inp.dataset.k]=inp.value;inp.classList.remove("ok","bad");save()};
@@ -894,7 +972,7 @@ function wire(s,x){
   const ag=$("again");if(ag)ag.onclick=()=>{x.ok=false;x.last=null;x.v=s.type==="choice"?null:[];save();render()};
   const sa=$("showans");if(sa)sa.onclick=()=>{x.rev=true;save();render()};
 }
-function submit(s,x){
+async function submit(s,x){
   let good;
   if(s.type==="choice"){
     if(s.multi){const v=Array.isArray(x.v)?x.v:[];if(!v.length){flash("Отметьте хотя бы один вариант");return}
@@ -905,6 +983,15 @@ function submit(s,x){
     const v=x.v||[];
     if(s.items.some((_,i)=>v[i]==null)){flash("Выберите пару для каждой строки");return}
     good=s.items.every((_,i)=>+v[i]===s.answer[i]);
+  }else if(s.type==="code"){
+    const code=(typeof x.v==="string"?x.v:(s.starter||"")).trim();
+    if(!code){flash("Напишите программу");return}
+    const btn=$("send");if(btn){btn.disabled=true;btn.dataset.t=btn.textContent;btn.textContent="Проверяем…"}
+    const res=await runTests(s,code);
+    if(btn){btn.disabled=false;btn.textContent=btn.dataset.t||"Проверить"}
+    CODE_MSG={k:cur.li+"-"+cur.si,html:res.html};
+    good=res.ok;
+    if(!good){x.last=false;x.att=(x.att||0)+1;save();render();return}
   }else if(s.matrix){
     const v=x.v||[];
     if(s.fields.every((f,fi)=>[...Array(s.matrix.length)].every((_,k)=>!(v[fi]||[])[k]))){
