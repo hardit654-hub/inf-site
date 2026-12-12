@@ -1,0 +1,340 @@
+{
+ "2383805": {
+  "template": "# put your python code here",
+  "samples": [
+   [
+    "",
+    "Привет, Мир!\nПривет, Stepik!\nПривет, PRO100 ЕГЭ!"
+   ]
+  ]
+ },
+ "2383806": {
+  "template": "# put your python code here",
+  "samples": [
+   [
+    "8\n11\n",
+    "19\n"
+   ]
+  ]
+ },
+ "2383816": {
+  "template": "# put your python code here",
+  "samples": [
+   [
+    "Иван",
+    "Привет!\nИван"
+   ]
+  ]
+ },
+ "2406816": {
+  "template": "# put your python code here",
+  "samples": [
+   [
+    "10",
+    "0"
+   ]
+  ]
+ },
+ "2406805": {
+  "template": "# put your python code here",
+  "samples": [
+   [
+    "123\n",
+    "6\n"
+   ]
+  ]
+ },
+ "2406812": {
+  "template": "# put your python code here",
+  "samples": [
+   [
+    "1234\n",
+    "1\n2\n3\n4"
+   ]
+  ]
+ },
+ "2406815": {
+  "template": "# put your python code here",
+  "samples": [
+   [
+    "12345\n",
+    "52341\n"
+   ]
+  ]
+ },
+ "2407251": {
+  "template": "# put your python code here",
+  "samples": [
+   [
+    "123\n",
+    "3 2\n"
+   ]
+  ]
+ },
+ "2407215": {
+  "template": "# put your python code here",
+  "samples": [
+   [
+    "4\n5\n6\n",
+    "6\n"
+   ]
+  ]
+ },
+ "2407222": {
+  "template": "# put your python code here",
+  "samples": [
+   [
+    "27\n",
+    "YES"
+   ]
+  ]
+ },
+ "2407233": {
+  "template": "# put your python code here",
+  "samples": [
+   [
+    "6\n",
+    "NO\n"
+   ]
+  ]
+ },
+ "2407238": {
+  "template": "# put your python code here",
+  "samples": [
+   [
+    "16\n",
+    "YES\n"
+   ]
+  ]
+ },
+ "2407277": {
+  "template": "# put your python code here",
+  "samples": [
+   [
+    "8\n11\n",
+    "8\n9\n10\n11\n"
+   ]
+  ]
+ },
+ "2407278": {
+  "template": "# put your python code here",
+  "samples": [
+   [
+    "8\n11",
+    "11\n10\n9\n8"
+   ]
+  ]
+ },
+ "2407279": {
+  "template": "# put your python code here",
+  "samples": []
+ },
+ "2408286": {
+  "template": "# put your python code here",
+  "samples": [
+   [
+    "1\n2\n3\n0\n",
+    "1\n2\n3\n"
+   ]
+  ]
+ },
+ "2408288": {
+  "template": "# put your python code here",
+  "samples": [
+   [
+    "1\n2\n3\n0\n",
+    "1\n4\n9\n"
+   ]
+  ]
+ },
+ "2408287": {
+  "template": "# put your python code here",
+  "samples": [
+   [
+    "12\n27\n198\n10009\n6\n",
+    "3\n9\n17\n9\n"
+   ]
+  ]
+ },
+ "2409069": {
+  "template": "# put your python code here",
+  "samples": [
+   [
+    "1\n2\n3\n0",
+    "1 3"
+   ]
+  ]
+ },
+ "2409070": {
+  "template": "# put your python code here",
+  "samples": [
+   [
+    "1\n2\n3\n7\n10\n0",
+    "7"
+   ]
+  ]
+ },
+ "2409068": {
+  "template": "# put your python code here",
+  "samples": [
+   [
+    "3\n1\n3\n9\n18\n6\n0\n",
+    "9\n"
+   ]
+  ]
+ },
+ "2409088": {
+  "template": "# put your python code here",
+  "samples": [
+   [
+    "1234\n",
+    "4\n3\n2\n1"
+   ]
+  ]
+ },
+ "2409101": {
+  "template": "# put your python code here",
+  "samples": [
+   [
+    "10",
+    "0\n1\n0\n1"
+   ]
+  ]
+ },
+ "2409090": {
+  "template": "# put your python code here",
+  "samples": [
+   [
+    "122",
+    "5\n4\n3"
+   ]
+  ]
+ },
+ "2409087": {
+  "template": "# put your python code here",
+  "samples": [
+   [
+    "123",
+    "1\n3"
+   ]
+  ]
+ },
+ "2409089": {
+  "template": "# put your python code here",
+  "samples": [
+   [
+    "12345678\n",
+    "1"
+   ]
+  ]
+ },
+ "2409097": {
+  "template": "# put your python code here",
+  "samples": [
+   [
+    "1234\n",
+    "2"
+   ]
+  ]
+ },
+ "2409096": {
+  "template": "# put your python code here",
+  "samples": [
+   [
+    "775\n",
+    "1 2"
+   ]
+  ]
+ },
+ "2409098": {
+  "template": "# put your python code here",
+  "samples": [
+   [
+    "123",
+    "1\n2\n3"
+   ]
+  ]
+ },
+ "2409099": {
+  "template": "# put your python code here",
+  "samples": [
+   [
+    "123400",
+    "4321"
+   ]
+  ]
+ },
+ "2429619": {
+  "template": "def ost(x):\n    ostatok = x % 2\n    return ostatok\n\ncount = 0\nfor i in range(10, 29):\n    if ost(i) == ???:\n        count += 1\nprint(count)",
+  "samples": []
+ },
+ "2429632": {
+  "template": "def last(x):\n    ???\n    return ???\n\n\nfor x in range(100, 300):\n    print(last(x))",
+  "samples": []
+ },
+ "2430239": {
+  "template": "def proizv(???):\n    return ???\n\nx = 2\ny = 8\nprint(proizv(x, y))",
+  "samples": [
+   [
+    "",
+    "16"
+   ]
+  ]
+ },
+ "2430241": {
+  "template": "# Напишите функцию 'summa', которая считает сумму цифр в числе.\n\nx = int(input())\nprint(summa(x))",
+  "samples": [
+   [
+    "123",
+    "6"
+   ]
+  ]
+ },
+ "2419775": {
+  "template": "",
+  "samples": []
+ },
+ "2523782": {
+  "template": "a = [40, 30, 20]\n?????\nprint(a)",
+  "samples": []
+ },
+ "2523794": {
+  "template": "a = [1, 2, 3, 4, 5, 6, 7]\n?????\nprint(a)",
+  "samples": []
+ },
+ "2523809": {
+  "template": "a = [2, 1, 4, 10, 10, 5, 5, 2, 3, 42, 2, 10, 352, 52, 5, 5252, 10, 52, 55555]\nn = ???\nprint(n)",
+  "samples": []
+ },
+ "2430373": {
+  "template": "a = [???]\nprint(a)",
+  "samples": []
+ },
+ "2431060": {
+  "template": "s = input()\na_1 = s.split()\na_2 = [int(x) ???? for x in a_1]\nprint(a_2)",
+  "samples": [
+   [
+    "1 2 3",
+    "[10, 20, 30]"
+   ]
+  ]
+ },
+ "2431224": {
+  "template": "a = int(input())\nb = int(input())\n\narr = [???]\nprint(len(arr))",
+  "samples": [
+   [
+    "1\n10",
+    "2"
+   ]
+  ]
+ },
+ "2431241": {
+  "template": "a = int(input())\nb = int(input())\n\narr = [???]\nprint(???)",
+  "samples": [
+   [
+    "1\n10",
+    "8"
+   ]
+  ]
+ }
+}

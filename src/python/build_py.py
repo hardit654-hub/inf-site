@@ -17,6 +17,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 DUMP = os.path.join(ROOT, "sources/python/steps_all_125485.json")
 TESTS = os.path.join(HERE, "tests.json")
+OPTS = os.path.join(HERE, "code_options.json")
 OUT = os.path.join(HERE, "course.js")
 IMG = os.path.join(ROOT, "sources/python")
 
@@ -66,6 +67,7 @@ def blocks_of(text):
 def main():
     d = json.load(open(DUMP, encoding="utf-8"))
     tests = json.load(open(TESTS, encoding="utf-8")) if os.path.exists(TESTS) else {}
+    opts = json.load(open(OPTS, encoding="utf-8")) if os.path.exists(OPTS) else {}
     sections = []
 
     for num, (sec_id, title, prefix) in enumerate(SECTIONS, 1):
@@ -86,7 +88,14 @@ def main():
                     continue
                 if name == "code" and str(step_id) in tests:
                     t = tests[str(step_id)]
-                    steps.append({"type": "code", "blocks": blocks_of(st.get("text")),
+                    o = opts.get(str(step_id)) or {}
+                    starter = re.sub(r"^#\s*put your python code here\s*$", "", o.get("template", ""), flags=re.M).strip()
+                    bl = blocks_of(st.get("text"))
+                    for smp in (o.get("samples") or [])[:2]:
+                        if isinstance(smp, list) and len(smp) == 2:
+                            bl.append({"t": "html", "v": '<p class="sample">Пример: вход <code>%s</code> → вывод <code>%s</code></p>'
+                                       % (html.escape(str(smp[0])), html.escape(str(smp[1])))})
+                    steps.append({"type": "code", "blocks": bl, "starter": starter,
                                   "tests": t["tests"], "solution": t.get("solution", ""), "stepik": link})
                     continue
                 # остальное пока переносится как текст условия

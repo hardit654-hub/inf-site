@@ -366,5 +366,137 @@
     "out": "7"
    }
   ]
+ },
+ "2429619": {
+  "solution": "def ost(x):\n    return x % 2\n\ncount = 0\nfor i in range(10, 29):\n    if ost(i) == 1:\n        count += 1\nprint(count)",
+  "tests": [
+   {
+    "in": "",
+    "out": "9"
+   }
+  ]
+ },
+ "2429632": {
+  "solution": "def last(x):\n    return x % 10\n\nfor x in range(100, 300):\n    print(last(x))",
+  "tests": [
+   {
+    "in": "",
+    "out": "0\n1\n2\n3\n4\n5\n6\n7\n8\n9\n0\n1\n2\n3\n4\n5\n6\n7\n8\n9\n0\n1\n2\n3\n4\n5\n6\n7\n8\n9\n0\n1\n2\n3\n4\n5\n6\n7\n8\n9\n0\n1\n2\n3\n4\n5\n6\n7\n8\n9\n0\n1\n2\n3\n4\n5\n6\n7\n8\n9\n0\n1\n2\n3\n4\n5\n6\n7\n8\n9\n0\n1\n2\n3\n4\n5\n6\n7\n8\n9\n0\n1\n2\n3\n4\n5\n6\n7\n8\n9\n0\n1\n2\n3\n4\n5\n6\n7\n8\n9\n0\n1\n2\n3\n4\n5\n6\n7\n8\n9\n0\n1\n2\n3\n4\n5\n6\n7\n8\n9\n0\n1\n2\n3\n4\n5\n6\n7\n8\n9\n0\n1\n2\n3\n4\n5\n6\n7\n8\n9\n0\n1\n2\n3\n4\n5\n6\n7\n8\n9\n0\n1\n2\n3\n4\n5\n6\n7\n8\n9\n0\n1\n2\n3\n4\n5\n6\n7\n8\n9\n0\n1\n2\n3\n4\n5\n6\n7\n8\n9\n0\n1\n2\n3\n4\n5\n6\n7\n8\n9\n0\n1\n2\n3\n4\n5\n6\n7\n8\n9"
+   }
+  ]
+ },
+ "2430239": {
+  "solution": "def proizv(a, b):\n    return a * b\n\nx = 2\ny = 8\nprint(proizv(x, y))",
+  "tests": [
+   {
+    "in": "",
+    "out": "16"
+   }
+  ]
+ },
+ "2430241": {
+  "solution": "def summa(x):\n    return sum(int(c) for c in str(x))\n\nx = int(input())\nprint(summa(x))",
+  "tests": [
+   {
+    "in": "123",
+    "out": "6"
+   },
+   {
+    "in": "900",
+    "out": "9"
+   },
+   {
+    "in": "1000000",
+    "out": "1"
+   }
+  ]
+ },
+ "2419775": {
+  "solution": "print(\"1\" * 80 + \"0\" * 33 + \"7\" * 10)",
+  "tests": [
+   {
+    "in": "",
+    "out": "111111111111111111111111111111111111111111111111111111111111111111111111111111110000000000000000000000000000000007777777777"
+   }
+  ]
+ },
+ "2523782": {
+  "solution": "a = [40, 30, 20]\na.append(10)\nprint(a)",
+  "tests": [
+   {
+    "in": "",
+    "out": "[40, 30, 20, 10]"
+   }
+  ]
+ },
+ "2523794": {
+  "solution": "a = [1, 2, 3, 4, 5, 6, 7]\na.insert(3, 100)\nprint(a)",
+  "tests": [
+   {
+    "in": "",
+    "out": "[1, 2, 3, 100, 4, 5, 6, 7]"
+   }
+  ]
+ },
+ "2523809": {
+  "solution": "a = [2, 1, 4, 10, 10, 5, 5, 2, 3, 42, 2, 10, 352, 52, 5, 5252, 10, 52, 55555]\nn = a.count(10)\nprint(n)",
+  "tests": [
+   {
+    "in": "",
+    "out": "4"
+   }
+  ]
+ },
+ "2430373": {
+  "solution": "a = [x ** 3 for x in range(1, 11)]\nprint(a)",
+  "tests": [
+   {
+    "in": "",
+    "out": "[1, 8, 27, 64, 125, 216, 343, 512, 729, 1000]"
+   }
+  ]
+ },
+ "2431060": {
+  "solution": "s = input()\na_1 = s.split()\na_2 = [int(x) * 10 for x in a_1]\nprint(a_2)",
+  "tests": [
+   {
+    "in": "1 2 3",
+    "out": "[10, 20, 30]"
+   },
+   {
+    "in": "5",
+    "out": "[50]"
+   }
+  ]
+ },
+ "2431224": {
+  "solution": "a = int(input())\nb = int(input())\narr = [x for x in range(a, b + 1) if x % 4 == 0]\nprint(len(arr))",
+  "tests": [
+   {
+    "in": "1\n10",
+    "out": "2"
+   },
+   {
+    "in": "4\n8",
+    "out": "2"
+   },
+   {
+    "in": "10\n10",
+    "out": "0"
+   }
+  ]
+ },
+ "2431241": {
+  "solution": "a = int(input())\nb = int(input())\narr = [x for x in range(a, b + 1) if x % 8 == 0 and x % 10 == 8]\nprint(max(arr))",
+  "tests": [
+   {
+    "in": "1\n100",
+    "out": "88"
+   },
+   {
+    "in": "8\n48",
+    "out": "48"
+   }
+  ]
  }
 }
