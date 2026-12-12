@@ -80,16 +80,17 @@ def main():
                 if not st:
                     continue
                 name = st.get("name")
+                link = "https://stepik.org/lesson/%d/step/%d" % (lesson_id, st.get("position") or 1)
                 if name == "video":
-                    steps.append({"type": "video", "title": "Видеоразбор"})
+                    steps.append({"type": "video", "title": "Видеоразбор", "stepik": link})
                     continue
                 if name == "code" and str(step_id) in tests:
                     t = tests[str(step_id)]
                     steps.append({"type": "code", "blocks": blocks_of(st.get("text")),
-                                  "tests": t["tests"], "solution": t.get("solution", "")})
+                                  "tests": t["tests"], "solution": t.get("solution", ""), "stepik": link})
                     continue
                 # остальное пока переносится как текст условия
-                steps.append({"type": "text", "blocks": blocks_of(st.get("text"))})
+                steps.append({"type": "text", "blocks": blocks_of(st.get("text")), "stepik": link})
 
             lessons.append({"num": "%s.%d" % (prefix, i), "label": str(i), "title": re.sub(r"\s+", " ", lesson["title"]).strip(),
                             "steps": steps})
