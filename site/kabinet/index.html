@@ -930,7 +930,7 @@ function paneSchedule(){
 function plural(n,a,b,c){const m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<12||h>14)?b:c}
 const GRADES=[5,9,10,11];
 /* курсы для назначения ученику: id курса (как в courses.json "course-<id>-sN") и название */
-const COURSE_SETS=[["ege-inf","ЕГЭ"],["oge-inf","ОГЭ"],["inf7","7 класс"],["excel","Электронные таблицы"]];
+const COURSE_SETS=[["ege-inf","ЕГЭ"],["oge-inf","ОГЭ"],["inf7","7 класс"],["excel","Электронные таблицы"],["py","Python"]];
 async function editInfo(s){
   const i=s.info||{schedule:[],homework:"",hw_due:""};
   const slot=document.getElementById("editslot");
