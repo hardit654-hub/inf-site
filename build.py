@@ -121,7 +121,7 @@ for src in ORDER:
     secs.append(dict(num=s['num'], title=c['title'], key='course-%s-s%s'%(d['id'],s['num']), lessons=les))
 ege=dict(id='ege-inf', title='ЕГЭ', sections=secs)
 data='window.COURSE = '+json.dumps(ege, ensure_ascii=False)+';'
-ntask=sum(1 for s in secs for l in s['lessons'] for st in l['steps'] if st['type'] in ('fill','choice','match'))
+ntask=sum(1 for s in secs for l in s['lessons'] for st in l['steps'] if st['type'] in ('fill','choice','match','code'))
 desc='Курс ЕГЭ по информатике: '+', '.join(c['title'].split(' · ')[0] for c in COURSES)+'. Теория, шаблоны решений и %d задач с автопроверкой.'%ntask
 h=eng.replace('{{TITLE}}','ЕГЭ по информатике').replace('{{OG_TITLE}}','ЕГЭ по информатике — курс').replace('{{DESC}}',desc).replace('{{URL}}','https://gsvv.ru/inf/ege/').replace('{{IMAGE}}','https://gsvv.ru/inf/og-course.jpg').replace('{{COURSE_DATA}}','<script>\n'+data.replace('</script>','<\\/script>')+'\n</script>')
 # Картинки разделов: sources/<раздел>/img<раздел>.<урок>.<шаг>-<n>.png (качает fetch.yml) -> site/<папка раздела>/img/ (без «img» в имени)
@@ -167,14 +167,14 @@ print('redirect site/sg/index.html')
 
 # Курс «7 класс» (рабочая тетрадь Босовой): разделы — параграфы, собирается src/inf7/build7.py
 inf7=load_course('src/inf7/course.js')
-n7=sum(1 for s in inf7['sections'] for l in s['lessons'] for st in l['steps'] if st['type'] in ('fill','choice','match'))
+n7=sum(1 for s in inf7['sections'] for l in s['lessons'] for st in l['steps'] if st['type'] in ('fill','choice','match','code'))
 h=eng.replace('{{TITLE}}','Информатика · 7 класс').replace('{{OG_TITLE}}','Информатика, 7 класс — задачи').replace('{{DESC}}','Задачи по информатике для 7 класса: Всемирная паутина, представление и измерение информации, двоичное кодирование, устройство компьютера, файлы. %d задач с автопроверкой.'%n7).replace('{{URL}}','https://gsvv.ru/inf/inf7/').replace('{{IMAGE}}','https://gsvv.ru/inf/og-course.jpg').replace('{{COURSE_DATA}}','<script>\nwindow.COURSE = '+json.dumps(inf7, ensure_ascii=False).replace('</script>','<\\/script>')+';\n</script>')
 os.makedirs('site/inf7',exist_ok=True); open('site/inf7/index.html','w').write(h); print('built site/inf7/index.html', len(inf7['sections']), 'разделов', n7, 'задач')
 
 # Курс «ОГЭ» (тестовая часть, № 1–10, с теорией): собирается src/oge/buildoge.py; картинки — из sources/oge
 import shutil
 oge=load_course('src/oge/course.js')
-noge=sum(1 for s in oge['sections'] for l in s['lessons'] for st in l['steps'] if st['type'] in ('fill','choice','match'))
+noge=sum(1 for s in oge['sections'] for l in s['lessons'] for st in l['steps'] if st['type'] in ('fill','choice','match','code'))
 h=eng.replace('{{TITLE}}','ОГЭ по информатике').replace('{{OG_TITLE}}','ОГЭ по информатике — курс').replace('{{DESC}}','Подготовка к ОГЭ по информатике: задания № 1–10 с теорией — кодирование, системы счисления, логика, графы, адреса в интернете, исполнители. %d задач с автопроверкой.'%noge).replace('{{URL}}','https://gsvv.ru/inf/oge/').replace('{{IMAGE}}','https://gsvv.ru/inf/og-course.jpg').replace('{{COURSE_DATA}}','<script>\nwindow.COURSE = '+json.dumps(oge, ensure_ascii=False).replace('</script>','<\\/script>')+';\n</script>')
 os.makedirs('site/oge/img',exist_ok=True); open('site/oge/index.html','w').write(h)
 for name in sorted(set(_re.findall(r'img/(img[\w.\-]+\.png)', json.dumps(oge, ensure_ascii=False)))):
@@ -184,10 +184,22 @@ print('built site/oge/index.html', len(oge['sections']), 'разделов', nog
 
 # Курс «Электронные таблицы» (LibreOffice Calc и MS Excel): собирается src/excel/build_excel.py (он же кладёт img/ и files/ в site/excel)
 xl=load_course('src/excel/course.js')
-nxl=sum(1 for s in xl['sections'] for l in s['lessons'] for st in l['steps'] if st['type'] in ('fill','choice','match'))
+nxl=sum(1 for s in xl['sections'] for l in s['lessons'] for st in l['steps'] if st['type'] in ('fill','choice','match','code'))
 h=eng.replace('{{TITLE}}','Электронные таблицы · LibreOffice Calc и MS Excel').replace('{{OG_TITLE}}','Электронные таблицы — курс').replace('{{DESC}}','Знакомство с LibreOffice Calc и MS Excel: формулы и адресация, функции СУММ, СЧЁТЕСЛИ, СУММЕСЛИМН, ВПР, фильтр и сортировка, решение задач ЕГЭ в электронных таблицах. %d задач с автопроверкой.'%nxl).replace('{{URL}}','https://gsvv.ru/inf/excel/').replace('{{IMAGE}}','https://gsvv.ru/inf/og-course.jpg').replace('{{COURSE_DATA}}','<script>\nwindow.COURSE = '+json.dumps(xl, ensure_ascii=False).replace('</script>','<\\/script>')+';\n</script>')
 os.makedirs('site/excel',exist_ok=True); open('site/excel/index.html','w').write(h)
 print('built site/excel/index.html', len(xl['sections']), 'разделов', nxl, 'задач')
+
+
+# Курс «Python» (введение, функции, строки, коллекции, перебор): собирается src/python/build_py.py из выгрузки Степика
+pyc=load_course('src/python/course.js')
+npy=sum(1 for s in pyc['sections'] for l in s['lessons'] for st in l['steps'] if st['type'] in ('fill','choice','match','code'))
+h=eng.replace('{{TITLE}}','Python · программирование с нуля').replace('{{OG_TITLE}}','Python для школьников — курс').replace('{{DESC}}','Программирование на Python с нуля: ввод и вывод, условия, циклы, функции, строки, коллекции и переборные алгоритмы. Теория, задачи с автопроверкой и проверка кода прямо в браузере. %d заданий.'%npy).replace('{{URL}}','https://gsvv.ru/inf/python/').replace('{{IMAGE}}','https://gsvv.ru/inf/og-course.jpg').replace('{{COURSE_DATA}}','<script>\nwindow.COURSE = '+json.dumps(pyc, ensure_ascii=False).replace('</script>','<\\/script>')+';\n</script>')
+os.makedirs('site/python/img',exist_ok=True); open('site/python/index.html','w').write(h)
+for name in sorted(os.listdir('sources/python')):
+    if name.endswith('.png'):
+        a,b='sources/python/'+name,'site/python/img/'+name
+        if not os.path.exists(b) or open(a,'rb').read()!=open(b,'rb').read(): shutil.copyfile(a,b)
+print('built site/python/index.html', len(pyc['sections']), 'разделов', npy, 'заданий')
 
 # Картинки эмодзи (Twemoji) для старых Windows: sources/emoji/*.svg -> site/emoji/ (их подставляет site/emoji.js)
 os.makedirs('site/emoji',exist_ok=True)
@@ -201,7 +213,7 @@ import re
 import html as _H
 def task_label(st):
     """Короткая подпись задачи для выбора домашки: источник, ключевые числа и вопрос."""
-    if st['type'] not in ('fill','choice','match'): return ''
+    if st['type'] not in ('fill','choice','match','code'): return ''
     h=' '.join(b['v'] for b in st.get('blocks',[]) if b.get('t')=='html')
     h=re.sub(r'<table.*?</table>|<details.*?</details>','',h,flags=re.S)
     txt=lambda x:re.sub(r'\s+',' ',_H.unescape(re.sub(r'<[^>]+>',' ',x))).replace('\xa0',' ').strip()
@@ -234,20 +246,24 @@ for c in COURSES:
     if not os.path.exists(c['src']): continue
     t=open(c['src']).read(); d=json.loads(t[t.index('{'):t.rindex('}')+1]); s=scrub(d['section'])
     cat.append(dict(key='course-%s-s%s'%(d['id'],s['num']), title=c['title'], url='../ege/', group='ЕГЭ',
-        lessons=[dict(num=l['num'], label=str(li), title=l['title'], steps=[('task' if st['type'] in ('fill','choice','match') else st['type']) for st in l['steps']],
+        lessons=[dict(num=l['num'], label=str(li), title=l['title'], steps=[('task' if st['type'] in ('fill','choice','match','code') else st['type']) for st in l['steps']],
                       labels=[task_label(st) for st in l['steps']], **keys(l)) for li,l in enumerate(s['lessons'],1)]))
 for s7 in inf7['sections']:
     cat.append(dict(key='course-%s-s%s'%(inf7['id'],s7['num']), title=s7['title'], url='../inf7/', group='7 класс',
-        lessons=[dict(num=l['num'], label=l.get('label',l['num']), title=l['title'], steps=[('task' if st['type'] in ('fill','choice','match') else st['type']) for st in l['steps']],
+        lessons=[dict(num=l['num'], label=l.get('label',l['num']), title=l['title'], steps=[('task' if st['type'] in ('fill','choice','match','code') else st['type']) for st in l['steps']],
                       labels=[task_label(st) for st in l['steps']]) for l in s7['lessons']]))
 for so in oge['sections']:
     cat.append(dict(key='course-%s-s%s'%(oge['id'],so['num']), title=so['title'], url='../oge/', group='ОГЭ',
-        lessons=[dict(num=l['num'], label=l.get('label',l['num']), title=l['title'], steps=[('task' if st['type'] in ('fill','choice','match') else st['type']) for st in l['steps']],
+        lessons=[dict(num=l['num'], label=l.get('label',l['num']), title=l['title'], steps=[('task' if st['type'] in ('fill','choice','match','code') else st['type']) for st in l['steps']],
                       labels=[task_label(st) for st in l['steps']]) for l in so['lessons']]))
 for sx in xl['sections']:
     cat.append(dict(key='course-%s-s%s'%(xl['id'],sx['num']), title='Электронные таблицы: LibreOffice Calc и MS Excel', url='../excel/', group='Электронные таблицы',
-        lessons=[dict(num=l['num'], label=l.get('label',l['num']), title=l['title'], steps=[('task' if st['type'] in ('fill','choice','match') else st['type']) for st in l['steps']],
+        lessons=[dict(num=l['num'], label=l.get('label',l['num']), title=l['title'], steps=[('task' if st['type'] in ('fill','choice','match','code') else st['type']) for st in l['steps']],
                       labels=[task_label(st) for st in l['steps']], **keys(l)) for l in sx['lessons']]))
+for sp in pyc['sections']:
+    cat.append(dict(key='course-%s-s%s'%(pyc['id'],sp['num']), title='Python: '+sp['title'], url='../python/', group='Python',
+        lessons=[dict(num=l['num'], label=l.get('label',l['num']), title=l['title'], steps=[('task' if st['type'] in ('fill','choice','match','code') else st['type']) for st in l['steps']],
+                      labels=[task_label(st) for st in l['steps']], **keys(l)) for l in sp['lessons']]))
 os.makedirs('site/kabinet',exist_ok=True)
 json.dump(dict(courses=cat), open('site/kabinet/courses.json','w'), ensure_ascii=False, indent=1)
 print('built site/kabinet/courses.json')

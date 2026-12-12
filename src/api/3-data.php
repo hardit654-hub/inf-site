@@ -158,7 +158,7 @@ function clean_cat($c): string { return mb_substr(trim((string)$c), 0, 32, 'UTF-
 // класс ученика: только 5, 9, 10, 11 (0 — не задан)
 function clean_grade($g): int { $g = (int)$g; return in_array($g, [5, 9, 10, 11], true) ? $g : 0; }
 // назначенные курсы: ЕГЭ, ОГЭ, 7 класс, Электронные таблицы. Пустой список — открыты все курсы
-const COURSE_IDS = ['ege-inf', 'oge-inf', 'inf7', 'excel'];
+const COURSE_IDS = ['ege-inf', 'oge-inf', 'inf7', 'excel', 'py'];
 function courses_list($s): array { return array_values(array_intersect(COURSE_IDS, explode(',', (string)$s))); }
 function clean_courses($a): string { return implode(',', array_values(array_intersect(COURSE_IDS, is_array($a) ? array_map('strval', $a) : []))); }
 function clean_hw_input(): array {

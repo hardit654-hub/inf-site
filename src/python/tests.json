@@ -1,0 +1,370 @@
+{
+ "2383805": {
+  "solution": "print(\"Привет, Мир!\")\nprint(\"Привет, Stepik!\")\nprint(\"Привет, PRO100 ЕГЭ!\")",
+  "tests": [
+   {
+    "in": "",
+    "out": "Привет, Мир!\nПривет, Stepik!\nПривет, PRO100 ЕГЭ!"
+   }
+  ]
+ },
+ "2383806": {
+  "solution": "a, b = map(int, input().split())\nprint(a + b)",
+  "tests": [
+   {
+    "in": "2 3",
+    "out": "5"
+   },
+   {
+    "in": "10 20",
+    "out": "30"
+   },
+   {
+    "in": "-5 5",
+    "out": "0"
+   }
+  ]
+ },
+ "2406816": {
+  "solution": "n = input().strip()\nprint(int(n[0]) * int(n[1]))",
+  "tests": [
+   {
+    "in": "23",
+    "out": "6"
+   },
+   {
+    "in": "99",
+    "out": "81"
+   },
+   {
+    "in": "10",
+    "out": "0"
+   }
+  ]
+ },
+ "2406805": {
+  "solution": "n = input().strip()\nprint(sum(map(int, n)))",
+  "tests": [
+   {
+    "in": "123",
+    "out": "6"
+   },
+   {
+    "in": "900",
+    "out": "9"
+   },
+   {
+    "in": "1111",
+    "out": "4"
+   }
+  ]
+ },
+ "2406812": {
+  "solution": "n = input().strip()\nfor d in n:\n    print(d)",
+  "tests": [
+   {
+    "in": "1234",
+    "out": "1\n2\n3\n4"
+   },
+   {
+    "in": "5070",
+    "out": "5\n0\n7\n0"
+   }
+  ]
+ },
+ "2406815": {
+  "solution": "n = input().strip()\nprint(n[4] + n[1:4] + n[0])",
+  "tests": [
+   {
+    "in": "12345",
+    "out": "52341"
+   },
+   {
+    "in": "98765",
+    "out": "58769"
+   }
+  ]
+ },
+ "2407251": {
+  "solution": "n = input().strip()\nprint(n[-1], n[-2])",
+  "tests": [
+   {
+    "in": "1234",
+    "out": "4 3"
+   },
+   {
+    "in": "90",
+    "out": "0 9"
+   }
+  ]
+ },
+ "2407215": {
+  "solution": "a, b, c = map(int, input().split())\nprint(max(a, b, c))",
+  "tests": [
+   {
+    "in": "1 5 3",
+    "out": "5"
+   },
+   {
+    "in": "10 2 10",
+    "out": "10"
+   },
+   {
+    "in": "7 7 7",
+    "out": "7"
+   }
+  ]
+ },
+ "2407222": {
+  "solution": "n = int(input())\nprint(\"YES\" if n % 10 == 7 and n % 3 == 0 else \"NO\")",
+  "tests": [
+   {
+    "in": "27",
+    "out": "YES"
+   },
+   {
+    "in": "17",
+    "out": "NO"
+   },
+   {
+    "in": "21",
+    "out": "NO"
+   }
+  ]
+ },
+ "2407233": {
+  "solution": "n = int(input())\nprint(\"YES\" if (n % 10 == 3 and n % 3 == 0) or (10 <= n <= 99 and n % 2 == 0 and n % 7 == 0) else \"NO\")",
+  "tests": [
+   {
+    "in": "33",
+    "out": "YES"
+   },
+   {
+    "in": "14",
+    "out": "YES"
+   },
+   {
+    "in": "44",
+    "out": "NO"
+   }
+  ]
+ },
+ "2407277": {
+  "solution": "a, b = map(int, input().split())\nfor i in range(a, b + 1):\n    print(i)",
+  "tests": [
+   {
+    "in": "3 6",
+    "out": "3\n4\n5\n6"
+   },
+   {
+    "in": "1 1",
+    "out": "1"
+   }
+  ]
+ },
+ "2407278": {
+  "solution": "a, b = map(int, input().split())\nfor i in range(b, a - 1, -1):\n    print(i)",
+  "tests": [
+   {
+    "in": "3 6",
+    "out": "6\n5\n4\n3"
+   },
+   {
+    "in": "1 1",
+    "out": "1"
+   }
+  ]
+ },
+ "2407279": {
+  "solution": "for i in range(10, 100, 2):\n    print(i)",
+  "tests": [
+   {
+    "in": "",
+    "out": "10\n12\n14\n16\n18\n20\n22\n24\n26\n28\n30\n32\n34\n36\n38\n40\n42\n44\n46\n48\n50\n52\n54\n56\n58\n60\n62\n64\n66\n68\n70\n72\n74\n76\n78\n80\n82\n84\n86\n88\n90\n92\n94\n96\n98"
+   }
+  ]
+ },
+ "2408286": {
+  "solution": "while True:\n    n = int(input())\n    if n == 0:\n        break\n    print(n)",
+  "tests": [
+   {
+    "in": "5\n0",
+    "out": "5"
+   },
+   {
+    "in": "1\n2\n3\n0",
+    "out": "1\n2\n3"
+   }
+  ]
+ },
+ "2408288": {
+  "solution": "while True:\n    n = int(input())\n    if n == 0:\n        break\n    print(n * n)",
+  "tests": [
+   {
+    "in": "3\n4\n0",
+    "out": "9\n16"
+   }
+  ]
+ },
+ "2408287": {
+  "solution": "while True:\n    n = int(input())\n    if n <= 9:\n        break\n    print(n % 10 + n // 10 % 10)",
+  "tests": [
+   {
+    "in": "25\n34\n7",
+    "out": "7\n7"
+   }
+  ]
+ },
+ "2409069": {
+  "solution": "a = []\nwhile True:\n    n = int(input())\n    if n == 0:\n        break\n    a.append(n)\nprint(min(a), max(a))",
+  "tests": [
+   {
+    "in": "5\n3\n9\n0",
+    "out": "3 9"
+   }
+  ]
+ },
+ "2409070": {
+  "solution": "a = []\nwhile True:\n    n = int(input())\n    if n == 0:\n        break\n    if n % 7 == 0:\n        a.append(n)\nprint(min(a))",
+  "tests": [
+   {
+    "in": "14\n21\n5\n0",
+    "out": "14"
+   }
+  ]
+ },
+ "2409068": {
+  "solution": "a = []\nwhile True:\n    n = int(input())\n    if n == 0:\n        break\n    if n % 2 != 0:\n        a.append(n)\nprint(max(a))",
+  "tests": [
+   {
+    "in": "3\n8\n5\n0",
+    "out": "5"
+   },
+   {
+    "in": "-3\n-7\n0",
+    "out": "-3"
+   }
+  ]
+ },
+ "2409088": {
+  "solution": "n = input().strip()\nfor d in reversed(n):\n    print(d)",
+  "tests": [
+   {
+    "in": "1234",
+    "out": "4\n3\n2\n1"
+   },
+   {
+    "in": "50",
+    "out": "0\n5"
+   }
+  ]
+ },
+ "2409101": {
+  "solution": "n = int(input())\nfor d in reversed(bin(n)[2:]):\n    print(d)",
+  "tests": [
+   {
+    "in": "5",
+    "out": "1\n0\n1"
+   },
+   {
+    "in": "10",
+    "out": "0\n1\n0\n1"
+   }
+  ]
+ },
+ "2409090": {
+  "solution": "n = input().strip()\nd = [int(x) for x in n]\nprint(sum(d))\np = 1\nfor x in d:\n    p *= x\nprint(p)\nprint(len(d))",
+  "tests": [
+   {
+    "in": "123",
+    "out": "6\n6\n3"
+   },
+   {
+    "in": "505",
+    "out": "10\n0\n3"
+   }
+  ]
+ },
+ "2409087": {
+  "solution": "n = input().strip()\nd = [int(x) for x in n]\nprint(min(d))\nprint(max(d))",
+  "tests": [
+   {
+    "in": "582",
+    "out": "2\n8"
+   },
+   {
+    "in": "111",
+    "out": "1\n1"
+   }
+  ]
+ },
+ "2409089": {
+  "solution": "n = input().strip()\nprint(n.count(\"5\"))",
+  "tests": [
+   {
+    "in": "15525",
+    "out": "3"
+   },
+   {
+    "in": "123",
+    "out": "0"
+   }
+  ]
+ },
+ "2409097": {
+  "solution": "n = input().strip()\nprint(sum(1 for x in n if int(x) % 2 == 1))",
+  "tests": [
+   {
+    "in": "12345",
+    "out": "3"
+   },
+   {
+    "in": "2468",
+    "out": "0"
+   }
+  ]
+ },
+ "2409096": {
+  "solution": "n = input().strip()\nprint(n.count(\"5\"), n.count(\"7\"))",
+  "tests": [
+   {
+    "in": "5577",
+    "out": "2 2"
+   },
+   {
+    "in": "1234",
+    "out": "0 0"
+   }
+  ]
+ },
+ "2409098": {
+  "solution": "n = input().strip()\nfor d in n:\n    print(d)",
+  "tests": [
+   {
+    "in": "123",
+    "out": "1\n2\n3"
+   },
+   {
+    "in": "90",
+    "out": "9\n0"
+   }
+  ]
+ },
+ "2409099": {
+  "solution": "n = input().strip()\nprint(int(n[::-1]))",
+  "tests": [
+   {
+    "in": "1234",
+    "out": "4321"
+   },
+   {
+    "in": "1200",
+    "out": "21"
+   },
+   {
+    "in": "7",
+    "out": "7"
+   }
+  ]
+ }
+}
