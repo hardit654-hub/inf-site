@@ -18,6 +18,7 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 DUMP = os.path.join(ROOT, "sources/python/steps_all_125485.json")
 TESTS = os.path.join(HERE, "tests.json")
 OPTS = os.path.join(HERE, "code_options.json")
+ANSWERS = os.path.join(HERE, "answers.json")
 OUT = os.path.join(HERE, "course.js")
 IMG = os.path.join(ROOT, "sources/python")
 
@@ -68,6 +69,7 @@ def main():
     d = json.load(open(DUMP, encoding="utf-8"))
     tests = json.load(open(TESTS, encoding="utf-8")) if os.path.exists(TESTS) else {}
     opts = json.load(open(OPTS, encoding="utf-8")) if os.path.exists(OPTS) else {}
+    answers = json.load(open(ANSWERS, encoding="utf-8")) if os.path.exists(ANSWERS) else {}
     sections = []
 
     for num, (sec_id, title, prefix) in enumerate(SECTIONS, 1):
@@ -97,6 +99,13 @@ def main():
                                        % (html.escape(str(smp[0])), html.escape(str(smp[1])))})
                     steps.append({"type": "code", "blocks": bl, "starter": starter,
                                   "tests": t["tests"], "solution": t.get("solution", ""), "stepik": link})
+                    continue
+                if name in ("number", "string") and str(step_id) in answers:
+                    field = {"label": "Ответ", "n": 1}
+                    if name == "string":
+                        field["txt"] = 1
+                    steps.append({"type": "fill", "blocks": blocks_of(st.get("text")), "fields": [field],
+                                  "answer": [[answers[str(step_id)]]], "stepik": link})
                     continue
                 # остальное пока переносится как текст условия
                 steps.append({"type": "text", "blocks": blocks_of(st.get("text")), "stepik": link})
