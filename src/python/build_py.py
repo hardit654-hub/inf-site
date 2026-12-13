@@ -19,6 +19,8 @@ DUMP = os.path.join(ROOT, "sources/python/steps_all_125485.json")
 TESTS = os.path.join(HERE, "tests.json")
 OPTS = os.path.join(HERE, "code_options.json")
 ANSWERS = os.path.join(HERE, "answers.json")
+# ответы, снятые с принятых решений на Степике + вычисленные (см. поле computed)
+SA = os.path.join(ROOT, "sources/python/stepik_answers.json")
 OUT = os.path.join(HERE, "course.js")
 IMG = os.path.join(ROOT, "sources/python")
 
@@ -61,6 +63,20 @@ def clean(h):
     return h.strip()
 
 
+# подписи полей в задачах с пропусками (по условию задачи)
+FB_LABELS = {
+    "3223417": ["Минимальное", "Максимальное"],
+    "3223418": ["1-е число", "2-е число", "3-е число"],
+    "3223486": ["Количество", "Минимальное"],
+    "3223491": ["Количество", "Минимальное"],
+    "3223493": ["Наименьшее", "Количество"],
+    "3223496": ["Количество", "Минимальное"],
+    "3223566": ["Количество", "Минимальное"],
+    "3223573": ["Количество", "Минимальное"],
+    "3223578": ["Наибольшее", "Количество"],
+}
+
+
 def blocks_of(text):
     return [{"t": "html", "v": clean(text)}]
 
@@ -70,6 +86,17 @@ def main():
     tests = json.load(open(TESTS, encoding="utf-8")) if os.path.exists(TESTS) else {}
     opts = json.load(open(OPTS, encoding="utf-8")) if os.path.exists(OPTS) else {}
     answers = json.load(open(ANSWERS, encoding="utf-8")) if os.path.exists(ANSWERS) else {}
+    sa = json.load(open(SA, encoding="utf-8"))
+    comp = sa.get("computed", {})
+    # ответ со Степика главнее старого answers.json; запасной — старый
+    ans_text = {**answers, **sa["number"], **sa["string"], **comp.get("string", {})}
+    for k in sa["number"]:  # у числовых сохраняем запись с вариантами («9.0||9»), если она есть
+        if k in answers and sa["number"][k] in answers[k].split("||"):
+            ans_text[k] = answers[k]
+    choices = {**sa["choice"], **comp.get("choice", {})}
+    blanks = {**sa["fill_blanks"], **comp.get("fill_blanks", {})}
+    matching = sa["matching"]
+    sorting = sa["sorting"]
     sections = []
 
     for num, (sec_id, title, prefix) in enumerate(SECTIONS, 1):
@@ -100,12 +127,51 @@ def main():
                     steps.append({"type": "code", "blocks": bl, "starter": starter,
                                   "tests": t["tests"], "solution": t.get("solution", ""), "stepik": link})
                     continue
-                if name in ("number", "string") and str(step_id) in answers:
+                sk = str(step_id)
+                if name in ("number", "string") and sk in ans_text:
                     field = {"label": "Ответ", "n": 1}
                     if name == "string":
                         field["txt"] = 1
                     steps.append({"type": "fill", "blocks": blocks_of(st.get("text")), "fields": [field],
-                                  "answer": [[answers[str(step_id)]]], "stepik": link})
+                                  "answer": [[ans_text[sk]]], "stepik": link})
+                    continue
+                if name == "choice" and sk in choices:
+                    c = choices[sk]
+                    opts_ = [o.replace("\n", "; ") for o in c["options"]]
+                    stp = {"type": "choice", "blocks": blocks_of(st.get("text")), "options": opts_, "stepik": link}
+                    if c["multi"]:
+                        stp["multi"] = True
+                        stp["answer"] = c["correct"]
+                    else:
+                        stp["answer"] = c["correct"][0]
+                    steps.append(stp)
+                    continue
+                if name == "fill-blanks" and sk in blanks:
+                    vals = blanks[sk]
+                    labels = FB_LABELS.get(sk) or ["Ответ %d" % (i + 1) for i in range(len(vals))]
+                    steps.append({"type": "fill", "blocks": blocks_of(st.get("text")),
+                                  "fields": [{"label": l, "n": 1} for l in labels],
+                                  "answer": [[v] for v in vals], "stepik": link})
+                    continue
+                if name == "matching" and sk in matching:
+                    pr = matching[sk]["pairs"]
+                    seconds = []
+                    for _, b in pr:
+                        seconds.append(b)
+                    seconds = sorted(seconds)  # порядок вариантов не выдаёт ответ
+                    steps.append({"type": "match", "blocks": blocks_of(st.get("text")),
+                                  "items": [a for a, _ in pr], "options": seconds,
+                                  "answer": [seconds.index(b) for _, b in pr], "stepik": link})
+                    continue
+                if name == "sorting" and sk in sorting:
+                    # «расположите этапы по порядку» -> сопоставление: номер шага — этап
+                    texts = sorting[sk]["options"]
+                    order = sorting[sk]["order"]
+                    bl = blocks_of(st.get("text"))
+                    bl.append({"t": "html", "v": "<p>Для каждого номера шага выберите подходящий этап.</p>"})
+                    steps.append({"type": "match", "blocks": bl,
+                                  "items": ["Шаг %d" % (i + 1) for i in range(len(order))],
+                                  "options": texts, "answer": order, "stepik": link})
                     continue
                 # остальное пока переносится как текст условия
                 steps.append({"type": "text", "blocks": blocks_of(st.get("text")), "stepik": link})

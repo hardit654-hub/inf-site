@@ -9,18 +9,18 @@
   ]
  },
  "2383806": {
-  "solution": "a, b = map(int, input().split())\nprint(a + b)",
+  "solution": "a = int(input())\nb = int(input())\nprint(a + b)",
   "tests": [
    {
-    "in": "2 3",
+    "in": "2\n3",
     "out": "5"
    },
    {
-    "in": "10 20",
+    "in": "10\n20",
     "out": "30"
    },
    {
-    "in": "-5 5",
+    "in": "-5\n5",
     "out": "0"
    }
   ]
@@ -43,7 +43,7 @@
   ]
  },
  "2406805": {
-  "solution": "n = input().strip()\nprint(sum(map(int, n)))",
+  "solution": "n = int(input())\nprint(n // 100 + n // 10 % 10 + n % 10)",
   "tests": [
    {
     "in": "123",
@@ -54,8 +54,8 @@
     "out": "9"
    },
    {
-    "in": "1111",
-    "out": "4"
+    "in": "456",
+    "out": "15"
    }
   ]
  },
@@ -99,19 +99,23 @@
   ]
  },
  "2407215": {
-  "solution": "a, b, c = map(int, input().split())\nprint(max(a, b, c))",
+  "solution": "a = int(input())\nb = int(input())\nc = int(input())\nprint(max(a, b, c))",
   "tests": [
    {
-    "in": "1 5 3",
+    "in": "1\n5\n3",
     "out": "5"
    },
    {
-    "in": "10 2 10",
+    "in": "10\n2\n10",
     "out": "10"
    },
    {
-    "in": "7 7 7",
+    "in": "7\n7\n7",
     "out": "7"
+   },
+   {
+    "in": "1\n2\n9",
+    "out": "9"
    }
   ]
  },
@@ -150,27 +154,27 @@
   ]
  },
  "2407277": {
-  "solution": "a, b = map(int, input().split())\nfor i in range(a, b + 1):\n    print(i)",
+  "solution": "a = int(input())\nb = int(input())\nfor i in range(a, b + 1):\n    print(i)",
   "tests": [
    {
-    "in": "3 6",
+    "in": "3\n6",
     "out": "3\n4\n5\n6"
    },
    {
-    "in": "1 1",
+    "in": "1\n1",
     "out": "1"
    }
   ]
  },
  "2407278": {
-  "solution": "a, b = map(int, input().split())\nfor i in range(b, a - 1, -1):\n    print(i)",
+  "solution": "a = int(input())\nb = int(input())\nfor i in range(b, a - 1, -1):\n    print(i)",
   "tests": [
    {
-    "in": "3 6",
+    "in": "3\n6",
     "out": "6\n5\n4\n3"
    },
    {
-    "in": "1 1",
+    "in": "1\n1",
     "out": "1"
    }
   ]
@@ -496,6 +500,60 @@
    {
     "in": "8\n48",
     "out": "48"
+   }
+  ]
+ },
+ "2383816": {
+  "solution": "name = input()\nprint('Привет!')\nprint(name)",
+  "tests": [
+   {
+    "in": "Иван",
+    "out": "Привет!\nИван"
+   },
+   {
+    "in": "Мария",
+    "out": "Привет!\nМария"
+   }
+  ]
+ },
+ "2407238": {
+  "solution": "a = int(input())\nif a % 100 == 13 or a % 10 == 6 or a % 10 == 7:\n    print('YES')\nelse:\n    print('NO')",
+  "tests": [
+   {
+    "in": "13",
+    "out": "YES"
+   },
+   {
+    "in": "2013",
+    "out": "YES"
+   },
+   {
+    "in": "46",
+    "out": "YES"
+   },
+   {
+    "in": "27",
+    "out": "YES"
+   },
+   {
+    "in": "16",
+    "out": "YES"
+   },
+   {
+    "in": "14",
+    "out": "NO"
+   },
+   {
+    "in": "3",
+    "out": "NO"
+   },
+   {
+    "in": "130",
+    "out": "NO"
+   },
+   {
+    "in": "1",
+    "out": "NO"
    }
   ]
  }
