@@ -1,23 +1,23 @@
 {
     "description": "DO NOT DELETE THIS FILE. This file is used to keep track of which files have been synced in the most recent deployment. If you delete this file a resync will need to be done (which can take a while) - read more: https://github.com/SamKirkland/FTP-Deploy-Action",
     "version": "1.0.0",
-    "generatedTime": 1797149871783,
+    "generatedTime": 1797155585168,
     "data": [
         {
             "type": "file",
             "name": ".ftp-deploy-sync-state.json",
             "size": 3320,
-            "hash": "97b49d80e97e2352f57e1f65bff4e6b62f738e4c75eaca548bcf319b91f9645b"
-        },
-        {
-            "type": "folder",
-            "name": "img"
+            "hash": "1687581d46b5837e6a0267da8997015a0e6d89493dea60c0cb8ab62a41cddae4"
         },
         {
             "type": "file",
             "name": "index.html",
             "size": 88925,
             "hash": "9702352f287f365ef125de7331a7d37a13b86581c9c9c5d67ef8efb07fce3f1d"
+        },
+        {
+            "type": "folder",
+            "name": "img"
         },
         {
             "type": "file",
