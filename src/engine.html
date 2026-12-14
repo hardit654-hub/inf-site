@@ -209,6 +209,7 @@ body.isclosed{overflow:hidden}
 .html table:not(.g18) thead td,.html table:not(.g18) thead th{background:var(--code-bg);font-weight:600}
 .html table:not(.g18) tbody td:first-child{background:var(--code-bg)}
 .html table.code-t td{text-align:left;vertical-align:top;font:13.5px/1.65 var(--f-mono)}.html table.code-t td p{margin:0 0 6px}.html table.code-t td strong{font-family:var(--f-body);font-size:14px}
+.html p.sample code{white-space:pre-line;display:inline-block;vertical-align:top;text-align:left}
 .html table.note-t td{text-align:left;background:none!important;border-color:var(--line)}
 .html img{max-width:100%;height:auto;border-radius:6px}
 .html img.fig-source{display:block;width:auto;max-width:100%;height:auto;max-height:68vh;object-fit:contain;margin:12px auto;background:#fff;border-radius:4px}
@@ -962,7 +963,24 @@ function wire(s,x){
     const ta=$("ced");
     if(ta){
       ta.oninput=()=>{x.v=ta.value;x.last=null;save()};
-      ta.onkeydown=e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();submit(s,x)}};
+      const ins=txt=>{ta.focus();if(!document.execCommand("insertText",false,txt)){const a=ta.selectionStart,b=ta.selectionEnd;ta.setRangeText(txt,a,b,"end");ta.dispatchEvent(new Event("input",{bubbles:true}))}};
+      ta.onkeydown=e=>{
+        if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();submit(s,x);return}
+        if(e.isComposing||e.altKey)return;
+        if(e.key==="Enter"&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey){
+          const v=ta.value,p=ta.selectionStart,ls=v.lastIndexOf("\n",p-1)+1,before=v.slice(ls,p);
+          let ind=(before.match(/^[ \t]*/)||[""])[0];
+          if(/:\s*$/.test(before.replace(/#.*$/,"")))ind+="    ";
+          e.preventDefault();ins("\n"+ind);return}
+        if(e.key==="Tab"&&!e.ctrlKey&&!e.metaKey){
+          e.preventDefault();
+          const v=ta.value,a=ta.selectionStart,b=ta.selectionEnd;
+          if(e.shiftKey){
+            const ls=v.lastIndexOf("\n",a-1)+1,m=v.slice(ls).match(/^( {1,4}|\t)/);
+            if(m){ta.setRangeText("",ls,ls+m[0].length,"preserve");ta.setSelectionRange(Math.max(ls,a-m[0].length),Math.max(ls,b-m[0].length));ta.dispatchEvent(new Event("input",{bubbles:true}))}
+          }else ins("    ");
+        }
+      };
     }
   }else{
     document.querySelectorAll(".frow input,.ftable input").forEach(inp=>{
