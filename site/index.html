@@ -168,6 +168,7 @@ const SITE = {
     items: [
       { title: "Реальный ЕГЭ 2026", tag: "Реальный ЕГЭ · только для учеников", text: "Варианты основной волны 18 и 19 июня 2026 в формате экзамена: таймер 3 ч 55 мин, баллы и перевод в тестовые, монетки за верные ответы.", meta: ["2 варианта", "нужен вход"], href: "kabinet/?next=" + encodeURIComponent("../exam/?m=ege2026"), icon: "variant", locked: true, grp: "real", year: 2026 },
       { title: "СтатГрад — тренировочные работы", tag: "СтатГрад · только для учеников", text: "Тренировочные варианты СтатГрада с файлами в формате экзамена. Открываются после входа в личный кабинет.", meta: ["нужен вход"], href: "kabinet/", icon: "variant", locked: true, grp: "statgrad" },
+      { title: "ЕГКР — Москва, 12.12.2026", tag: "ЕГКР · только для учеников", text: "Два варианта единой городской контрольной работы по информатике от 12 декабря 2026 года: 27 заданий, файлы к заданиям и проверка ответов. Открываются после входа в личный кабинет.", meta: ["2 варианта", "27 заданий", "нужен вход"], href: "kabinet/", icon: "variant", locked: true, grp: "egkr" },
       { title: "Демоверсия ЕГЭ‑2027", tag: "ЕГЭ · ФИПИ", text: "Все 27 заданий демоверсии с файлами. Ответ подсвечивается сразу, после трёх попыток можно открыть правильный.", meta: ["27 заданий", "файлы к заданиям"], href: "ege-demo-site/", icon: "variant", grp: "demo" },
     ]
   },
@@ -189,7 +190,7 @@ const ARROW='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const ORDER=["courses","variants","tests"];
 /* подвкладки «Вариантов»: реальный ЕГЭ (по годам), СтатГрад, демоверсии */
-const VGRP=[["real","Реальный ЕГЭ"],["statgrad","СтатГрад"],["demo","Демоверсии"]];
+const VGRP=[["real","Реальный ЕГЭ"],["statgrad","СтатГрад"],["egkr","ЕГКР"],["demo","Демоверсии"]];
 function render(key,sub){
   document.getElementById("tabs").innerHTML=ORDER.map(k=>`<a class="tab" role="tab" href="#${k}" aria-selected="${k===key}">${esc(SITE[k].title)}<span class="cnt">${SITE[k].items.length}</span></a>`).join("");
   const sec=SITE[key];
