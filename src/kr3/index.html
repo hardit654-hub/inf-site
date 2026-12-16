@@ -53,9 +53,14 @@ table.t th{font-weight:600;background:var(--accent-soft)}
 table.t td.x{background:var(--line)}
 table.t th.corner{background:transparent;border-top-color:transparent;border-left-color:transparent}
 textarea{font:15px/1.45 var(--f-body);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:7px;padding:9px 11px;width:100%;resize:vertical}
-textarea.codeta{font-family:var(--f-mono);font-size:14px;tab-size:4;white-space:pre}
+textarea.codeta{font-family:var(--f-mono);font-size:14px;tab-size:4;white-space:pre;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
 textarea:disabled{opacity:.85}
-.solve{display:flex;flex-direction:column;gap:12px}
+.solve{display:flex;flex-direction:column;gap:10px}
+.runbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.runbar .btn{padding:8px 16px;font-size:15px}
+.runnote{font-size:13px;color:var(--muted)}
+pre.runout{margin:0;padding:10px 12px;background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:7px;font:14px/1.45 var(--f-mono);white-space:pre-wrap;word-break:break-word}
+pre.runout.err{border-left-color:var(--bad);color:var(--bad)}
 table.codes td{padding:4px 18px;font-family:var(--f-mono)}
 table.prog td,table.prog th{padding:4px 12px;font-family:var(--f-mono);white-space:nowrap}
 .graph{width:300px;max-width:100%;height:auto}
@@ -234,7 +239,7 @@ function tasksHTML(v){
   <article class="card task">
     <div class="task-head"><span class="num">Задание 11</span><h2>Пароли и объём информации</h2></div>
     <p>${d.t11}</p>
-    <p><b>Решите это задание двумя способами:</b> вручную и с помощью программы на Python. В поле «Ответ» впишите число, в поле «Решение вручную» — ход рассуждений (формулы и вычисления), в поле «Программа» — текст вашей программы целиком. Ручное решение и программу проверяет учитель.</p>
+    <p><b>Решите это задание двумя способами:</b> вручную (на черновике) и с помощью программы на Python. В поле «Ответ» впишите число, в поле «Программа» — текст вашей программы. Запустить её можно кнопкой «Запустить». Подключать библиотеки не нужно: функции модуля math (ceil, floor, log2 и другие) уже доступны. Программу проверяет учитель.</p>
     ${answerRow(v,11)}
     ${solveBlock(v)}
   </article>
@@ -250,13 +255,34 @@ function tasksHTML(v){
   </article>`;
 }
 function solveBlock(v){
-  return `<div class="solve"><label class="f" for="h${v}">Решение вручную<textarea id="h${v}" rows="6" placeholder="Мощность алфавита, число бит на символ, размер записи…"></textarea></label>
-  <label class="f" for="c${v}">Программа на Python<textarea id="c${v}" class="codeta" rows="10" spellcheck="false" placeholder="from math import ceil\n..."></textarea></label></div>`;
+  return `<div class="solve"><label class="f" for="c${v}">Программа на Python<textarea id="c${v}" class="codeta" rows="10" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Напишите программу, которая находит ответ"></textarea></label>
+  <div class="runbar"><button class="btn ghost" type="button" id="run${v}">▶ Запустить</button><span class="runnote">Результат выполнения появится ниже</span></div>
+  <pre class="runout" id="out${v}" hidden></pre></div>`;
 }
 function answerRow(v,n){
   return `<div class="answer"><label for="a${v}-${n}">Ответ:</label><input type="text" id="a${v}-${n}" data-n="${n}" inputmode="numeric" autocomplete="off"><span class="mark" id="m${v}-${n}" hidden></span></div>`;
 }
 
+let SKP=null;
+function loadSkulpt(){
+  if(SKP)return SKP;
+  SKP=new Promise((res,rej)=>{
+    const a=document.createElement("script");a.src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt.min.js";
+    a.onload=()=>{const b=document.createElement("script");b.src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt-stdlib.js";b.onload=()=>res();b.onerror=()=>{SKP=null;rej(new Error("stdlib"))};document.head.appendChild(b)};
+    a.onerror=()=>{SKP=null;rej(new Error("skulpt"))};document.head.appendChild(a)});
+  return SKP;
+}
+async function runPython(code){
+  try{await loadSkulpt()}catch(e){return{ok:false,out:"",err:"Не удалось загрузить Python. Проверьте интернет и попробуйте ещё раз."}}
+  return new Promise(resolve=>{
+    let out="";
+    try{Sk.execLimit=10000;Sk.configure({output:t=>{out+=t},inputfun:()=>"",inputfunTakesPrompt:true,
+      read:p=>{const f=Sk.builtinFiles&&Sk.builtinFiles["files"][p];if(f===undefined)throw "Файл не найден: "+p;return f},__future__:Sk.python3})}
+    catch(e){return resolve({ok:false,out,err:"Python не загрузился"})}
+    Sk.misceval.asyncToPromise(()=>Sk.importMainWithBody("<stdin>",false,"from math import *\n"+code,true))
+      .then(()=>resolve({ok:true,out})).catch(e=>resolve({ok:false,out,err:(e&&e.toString?e.toString():String(e))}));
+  });
+}
 const NUMS=[1,4,11,12];
 const ST_KEY="inf-kr3-state",BAK_KEY="inf-kr3-backup";   // BAK_KEY — чужая работа, отложенная до «Начать заново» или «Вернуть»
 const MANUAL_KEY="inf-kr-manual";   // имя ученика на этом устройстве (его же пишет кабинет при входе)
@@ -337,8 +363,25 @@ function render(){
     const inp=$(`a${v}-${n}`);inp.value=state.ans[v][n]||"";
     inp.addEventListener("input",()=>{state.ans[v][n]=inp.value.trim();save()});
   });
-  ["h","c"].forEach(k=>{const ta=$(k+v),key="11"+k;ta.value=state.ans[v][key]||"";ta.addEventListener("input",()=>{state.ans[v][key]=ta.value;save()});
-    if(k==="c")ta.addEventListener("keydown",e=>{if(e.key==="Tab"){e.preventDefault();const s=ta.selectionStart;ta.value=ta.value.slice(0,s)+"    "+ta.value.slice(ta.selectionEnd);ta.selectionStart=ta.selectionEnd=s+4;ta.dispatchEvent(new Event("input"))}})});
+  {const ta=$("c"+v);ta.value=state.ans[v]["11c"]||"";
+    ta.addEventListener("input",()=>{state.ans[v]["11c"]=ta.value;save()});
+    ta.addEventListener("keydown",e=>{
+      const ins=t=>{if(!document.execCommand("insertText",false,t)){const s=ta.selectionStart;ta.setRangeText(t,s,ta.selectionEnd,"end");ta.dispatchEvent(new Event("input"))}};
+      if(e.key==="Tab"&&!e.shiftKey){e.preventDefault();ins("    ")}
+      else if(e.key==="Enter"&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&ta.selectionStart===ta.selectionEnd){
+        const s=ta.selectionStart,line=ta.value.slice(ta.value.lastIndexOf("\n",s-1)+1,s);
+        let ind=(line.match(/^[ \t]*/)||[""])[0];
+        if(/:\s*(#.*)?$/.test(line.replace(/#.*$/,m=>m)) && line.replace(/#.*$/,"").trimEnd().endsWith(":"))ind+="    ";
+        e.preventDefault();ins("\n"+ind)}
+    });
+    $("run"+v).addEventListener("click",async()=>{
+      const out=$("out"+v),btn=$("run"+v);out.hidden=false;out.className="runout";out.textContent="Выполняется…";btn.disabled=true;
+      const r=await runPython(ta.value);btn.disabled=false;
+      let t=r.out||"";
+      if(!r.ok){out.className="runout err";let m=String(r.err||"Ошибка").replace(/(?:on )?line (\d+)/g,(x,n)=>"(строка "+Math.max(1,n-1)+")");t+=(t&&!t.endsWith("\n")?"\n":"")+m}
+      else if(!t.trim())t="(программа ничего не вывела — используйте print)";
+      out.textContent=t});
+    $("run"+v).disabled=false;}
   const locked=!!state.done;
   document.querySelectorAll("input[type=text]:not(#pin),textarea").forEach(i=>i.disabled=locked);
   $("submit").hidden=locked;$("confirm").hidden=true;$("err").hidden=true;
@@ -350,7 +393,7 @@ function render(){
     $("result").innerHTML=`<span class="eyebrow">Работа сдана</span>
       <div class="score">${ok} из 4</div>
       <div><b>${esc(state.name)}</b>${state.cls?", "+esc(state.cls):""} · вариант ${v}</div>
-      <div class="meta">Сдано ${r.at}. Покажите этот экран учителю. Ответ на № 11 проверяется автоматически, ручное решение и программу — учитель.</div>`;
+      <div class="meta">Сдано ${r.at}. Покажите этот экран учителю. Ответ на № 11 проверяется автоматически, программу — учитель.</div>`;
   }
 }
 const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -364,7 +407,7 @@ $("submit").addEventListener("click",()=>{
   if(!state.name.trim()){$("err").textContent="Впишите фамилию и имя в начале работы.";$("err").hidden=false;$("name").focus();return}
   $("err").hidden=true;
   const empty=NUMS.filter(n=>!(state.ans[state.v][n]||"").trim());
-  const a11=state.ans[state.v];if(!(a11["11h"]||"").trim())empty.push("11 (ручное решение)");if(!(a11["11c"]||"").trim())empty.push("11 (программа)");
+  if(!(state.ans[state.v]["11c"]||"").trim())empty.push("программа к № 11");
   $("confirmText").textContent=(empty.length?`Без ответа: задани${empty.length>1?"я":"е"} ${empty.join(", ")}. `:"Все ответы заполнены. ")+"После сдачи изменить ответы будет нельзя.";
   $("confirm").hidden=false;$("submit").hidden=true;
 });
