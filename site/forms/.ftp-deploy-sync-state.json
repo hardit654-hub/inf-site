@@ -1,23 +1,23 @@
 {
     "description": "DO NOT DELETE THIS FILE. This file is used to keep track of which files have been synced in the most recent deployment. If you delete this file a resync will need to be done (which can take a while) - read more: https://github.com/SamKirkland/FTP-Deploy-Action",
     "version": "1.0.0",
-    "generatedTime": 1797425203520,
+    "generatedTime": 1797425570885,
     "data": [
         {
             "type": "file",
             "name": ".ftp-deploy-sync-state.json",
             "size": 3320,
-            "hash": "2532b23da4e526debf08510500b60b785b07f126b768ecbdd731f03e9f30bb20"
-        },
-        {
-            "type": "folder",
-            "name": "img"
+            "hash": "a6c4600cf8221f7190c6df439bb92192f6f05c877167a3b1f72a472e225b79ab"
         },
         {
             "type": "file",
             "name": "index.html",
             "size": 88925,
             "hash": "9702352f287f365ef125de7331a7d37a13b86581c9c9c5d67ef8efb07fce3f1d"
+        },
+        {
+            "type": "folder",
+            "name": "img"
         },
         {
             "type": "file",
@@ -33,15 +33,15 @@
         },
         {
             "type": "file",
-            "name": "img/fire.jpg",
-            "size": 77434,
-            "hash": "0f86cb04082e5ae51c4df99e561e19fc1903ae92fd59f15cedbff38ebb20d395"
-        },
-        {
-            "type": "file",
             "name": "img/deer.jpg",
             "size": 135740,
             "hash": "b2537b4f46fe46bfad70561674000f3c229617006067acced80f62e5f30e95e4"
+        },
+        {
+            "type": "file",
+            "name": "img/fire.jpg",
+            "size": 77434,
+            "hash": "0f86cb04082e5ae51c4df99e561e19fc1903ae92fd59f15cedbff38ebb20d395"
         },
         {
             "type": "file",
@@ -81,15 +81,15 @@
         },
         {
             "type": "file",
-            "name": "img/photo-6.jpg",
-            "size": 165238,
-            "hash": "c59060f590cd64fa89e65534bbb87a1726523249c75d612947c1f3ff0ead501e"
-        },
-        {
-            "type": "file",
             "name": "img/sea.jpg",
             "size": 193494,
             "hash": "4c1067e8d452024c2ab3e9acf77ec5fa6269db5c919870108e421d1f2fe488e7"
+        },
+        {
+            "type": "file",
+            "name": "img/photo-6.jpg",
+            "size": 165238,
+            "hash": "c59060f590cd64fa89e65534bbb87a1726523249c75d612947c1f3ff0ead501e"
         }
     ]
 }
