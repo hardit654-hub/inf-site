@@ -354,6 +354,25 @@ table.mtx td input:disabled+label{cursor:default}
 .code-ed{width:100%;min-height:180px;font:14px/1.5 var(--f-mono);padding:12px 14px;border:1px solid var(--line-strong);border-radius:6px;background:var(--code-bg);color:var(--ink);resize:vertical;tab-size:4}
 .code-ed:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--green-soft)}
 .runres:empty{display:none}
+.idew{margin:10px 0}
+.ide{position:relative;display:flex;height:240px;min-height:140px;max-height:85vh;resize:vertical;overflow:hidden;border:1px solid var(--line-strong);border-radius:6px 6px 0 0;background:var(--code-bg)}
+.ide:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--green-soft)}
+.ide .gut{flex:none;width:calc(var(--gd,2)*1ch + 26px);overflow:hidden;position:relative;border-right:1px solid var(--line);background:rgba(127,127,127,.09);font:14px/21px var(--f-mono);color:var(--muted);user-select:none;cursor:default}
+.ide .gin{position:absolute;top:0;left:0;right:0;padding:12px 10px 0 0;text-align:right;white-space:pre;font-variant-ligatures:none}
+.ide .gin i{font-style:normal;color:var(--ink);font-weight:700}
+.ide .istk{position:relative;flex:1;min-width:0}
+.ide pre.hl{position:absolute;inset:0;margin:0;overflow:hidden;pointer-events:none;font:14px/21px var(--f-mono);tab-size:4;white-space:pre;font-variant-ligatures:none;color:var(--ink)}
+.ide pre.hl code{display:block;padding:12px 14px;font:inherit;white-space:pre;background:none;border:0;min-width:max-content}
+.ide .curl{position:absolute;left:0;right:0;top:0;height:21px;background:rgba(127,127,127,.13);pointer-events:none;display:none}
+.ide:focus-within .curl{display:block}
+.ide textarea.code-ed{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;padding:12px 14px;border:0;border-radius:0;background:transparent;color:transparent;caret-color:var(--ink);resize:none;overflow:auto;white-space:pre;overflow-wrap:normal;font:14px/21px var(--f-mono);tab-size:4;box-shadow:none}
+.ide textarea.code-ed::selection{background:rgba(47,125,209,.35);color:transparent}
+.ide textarea.code-ed:focus{box-shadow:none}
+.ide .tk{color:var(--kw);font-weight:500}.ide .ts{color:var(--str)}.ide .tc{color:var(--com);font-style:italic}.ide .tn{color:var(--num)}
+.ide .tb{color:var(--accent)}.ide .tf{color:var(--warn);font-weight:500}.ide .ty{color:var(--muted);font-style:italic}.ide .td{color:var(--warn)}
+.idebar{display:flex;justify-content:space-between;gap:12px;padding:3px 12px;border:1px solid var(--line-strong);border-top:0;border-radius:0 0 6px 6px;background:rgba(127,127,127,.09);color:var(--muted);font-size:12px;line-height:1.5}
+.idebar .idehint{text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:640px){.idebar .idehint{display:none}}
 .runin{margin:8px 0}
 .runin summary{cursor:pointer;color:var(--muted);font-size:13.5px}
 .runin textarea{width:100%;margin-top:6px;font:13.5px/1.45 var(--f-mono);padding:8px 10px;border:1px solid var(--line-strong);border-radius:6px;background:var(--code-bg);color:var(--ink);resize:vertical}
@@ -912,11 +931,181 @@ async function runTests(s,code){
   }
   return{ok:allOk,html:rows};
 }
+/* редактор кода «как в PyCharm»: номера строк, подсветка, автоскобки, умные отступы */
+const PY_KW=new Set("False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield".split(" "));
+const PY_BI=new Set("print input int float str bool list dict set tuple range len sum min max abs round sorted reversed enumerate zip map filter any all type isinstance open divmod pow chr ord bin hex oct iter next bytes object super format repr".split(" "));
+const PY_RE=/(#[^\n]*)|((?:[rRbBfFuU]{1,2})?(?:"""[\s\S]*?(?:"""|$)|'''[\s\S]*?(?:'''|$)|"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?))|(\b\d[\d_]*(?:\.\d*)?(?:[eE][+-]?\d+)?\b|\.\d+)|([\p{L}_][\p{L}\p{N}_]*)|(@[\p{L}_][\p{L}\p{N}_.]*)/gu;
+function pyHL(src){
+  const e=t=>t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  let out="",last=0,prev="",m;PY_RE.lastIndex=0;
+  while((m=PY_RE.exec(src))){
+    if(m.index>last){out+=e(src.slice(last,m.index));if(/\S/.test(src.slice(last,m.index)))prev=""}
+    const t=m[0];let c="";
+    if(m[1])c="c";else if(m[2])c="s";else if(m[3])c="n";else if(m[5])c="d";
+    else if(PY_KW.has(t))c="k";
+    else if(prev==="def"||prev==="class")c="f";
+    else if(t==="self")c="y";
+    else if(PY_BI.has(t))c="b";
+    prev=m[4]?t:"";
+    out+=c?`<span class="t${c}">${e(t)}</span>`:e(t);
+    last=PY_RE.lastIndex;
+  }
+  return out+e(src.slice(last));
+}
+function ideInit(ta,s,x,run){
+  const ide=$("ide"),gin=$("gin"),hlc=$("hlc"),curl=$("curl"),pos=$("idepos");
+  const LH=21,PT=12,ro=ta.readOnly,mac=/Mac|iPhone|iPad/.test(navigator.platform||"");
+  let nLines=0,curLine=-1,userH=false;
+  const lineOf=p=>{let n=0,i=-1;const v=ta.value;while((i=v.indexOf("\n",i+1))!==-1&&i<p)n++;return n};
+  function gutter(force){
+    const n=ta.value.split("\n").length,cl=lineOf(ta.selectionStart);
+    if(!force&&n===nLines&&cl===curLine)return;
+    nLines=n;curLine=cl;
+    let h="";for(let i=0;i<n;i++)h+=(i===cl?`<i>${i+1}</i>`:i+1)+"\n";
+    gin.innerHTML=h;ide.style.setProperty("--gd",Math.max(2,String(n).length));
+  }
+  function sync(){
+    const t=`translate(${-ta.scrollLeft}px,${-ta.scrollTop}px)`;
+    hlc.style.transform=t;gin.style.transform=`translateY(${-ta.scrollTop}px)`;
+    caret();
+  }
+  function caret(){
+    const a=ta.selectionStart,b=ta.selectionEnd,ln=lineOf(a),ls=ta.value.lastIndexOf("\n",a-1)+1;
+    gutter(false);
+    curl.style.display=(a===b)?"":"none";
+    curl.style.transform=`translateY(${PT+ln*LH-ta.scrollTop}px)`;
+    pos.textContent=`Стр. ${ln+1}, ст. ${a-ls+1}`+(a!==b?` · выделено: ${b-a}`:"");
+  }
+  function paint(){
+    hlc.innerHTML=pyHL(ta.value);gutter(false);
+    if(!userH){const need=Math.min(Math.round(innerHeight*.7),Math.max(240,nLines*LH+PT*2+18));if(need>ide.clientHeight)ide.style.height=need+"px"}
+    sync();
+  }
+  ide.addEventListener("mouseup",()=>{if(ide.offsetHeight!==ide._h&&ide._h)userH=true});
+  ide.addEventListener("mousedown",()=>{ide._h=ide.offsetHeight});
+  $("gut").onmousedown=e=>{e.preventDefault();ta.focus()};
+  ta.addEventListener("input",()=>{x.v=ta.value;x.last=null;save();paint()});
+  ta.addEventListener("scroll",sync);
+  ["keyup","mouseup","focus","select","click"].forEach(n=>ta.addEventListener(n,caret));
+  ta.addEventListener("keydown",()=>requestAnimationFrame(caret));
+  paint();
+  if(ro)return;
+  /* изменить [a,b) на txt и выделить [sa,sb) — с сохранением истории отмены (Ctrl+Z) */
+  function edit(a,b,txt,sa,sb){
+    ta.focus();ta.setSelectionRange(a,b);
+    const ok=txt===""?document.execCommand("delete"):document.execCommand("insertText",false,txt);
+    if(!ok){ta.setRangeText(txt,a,b,"end");ta.dispatchEvent(new Event("input",{bubbles:true}))}
+    const p=a+txt.length;ta.setSelectionRange(sa==null?p:sa,sb==null?(sa==null?p:sa):sb);caret();
+  }
+  function lineBlock(){
+    const v=ta.value,a=ta.selectionStart;let b=ta.selectionEnd;if(b>a&&v[b-1]==="\n")b--;
+    const ls=v.lastIndexOf("\n",a-1)+1;let le=v.indexOf("\n",b);if(le<0)le=v.length;
+    return{ls,le,a,b,lines:v.slice(ls,le).split("\n")};
+  }
+  /* применить f к каждой строке блока: f(line)->новая строка */
+  function mapLines(f){
+    const k=lineBlock(),out=[],d=[];
+    k.lines.forEach(l=>{const n=f(l);out.push(n);d.push(n.length-l.length)});
+    let st=k.ls,ia=0,ib=0;
+    k.lines.forEach((l,i)=>{if(st<=k.a)ia=i;if(st<=k.b)ib=i;st+=l.length+1});
+    let ea=0,eb=0;for(let i=0;i<=ia;i++)ea+=d[i];for(let i=0;i<=ib;i++)eb+=d[i];
+    const multi=k.lines.length>1||k.a!==k.b;
+    edit(k.ls,k.le,out.join("\n"),Math.max(k.ls,k.a+(ia===0?ea:0)),multi?k.b+eb:Math.max(k.ls,k.a+ea));
+  }
+  const IND="    ";
+  const indentL=l=>l.trim()?IND+l:l;
+  const dedentL=l=>l.replace(/^( {1,4}|\t)/,"");
+  function toggleComment(){
+    const k=lineBlock(),ne=k.lines.filter(l=>l.trim());
+    if(!ne.length)return;
+    if(ne.every(l=>/^\s*#/.test(l)))mapLines(l=>l.replace(/^(\s*)# ?/,"$1"));
+    else{const col=Math.min(...ne.map(l=>l.match(/^ */)[0].length));mapLines(l=>l.trim()?l.slice(0,col)+"# "+l.slice(col):l)}
+  }
+  function duplicate(){
+    const v=ta.value,a=ta.selectionStart,b=ta.selectionEnd;
+    if(a!==b){edit(b,b,v.slice(a,b),b,b+(b-a));return}
+    const k=lineBlock(),txt=k.lines.join("\n");
+    edit(k.le,k.le,"\n"+txt,a+txt.length+1);
+  }
+  function moveLines(up){
+    const v=ta.value,k=lineBlock(),blk=v.slice(k.ls,k.le);
+    if(up){
+      if(k.ls===0)return;
+      const ps=k.ls-1===0?0:v.lastIndexOf("\n",k.ls-2)+1,prev=v.slice(ps,k.ls-1),sh=prev.length+1;
+      edit(ps,k.le,blk+"\n"+prev,ta.selectionStart-sh,ta.selectionEnd-sh);
+    }else{
+      if(k.le>=v.length)return;
+      let ne=v.indexOf("\n",k.le+1);if(ne<0)ne=v.length;
+      const nx=v.slice(k.le+1,ne),sh=nx.length+1;
+      edit(k.ls,ne,nx+"\n"+blk,ta.selectionStart+sh,ta.selectionEnd+sh);
+    }
+  }
+  ta.addEventListener("keydown",e=>{
+    if(e.isComposing)return;
+    const mod=e.ctrlKey||e.metaKey,k=e.key;
+    if((k==="Enter"&&mod)||(k==="F10"&&e.shiftKey)){e.preventDefault();run();return}
+    if(mod&&!e.altKey&&(e.code==="Slash"||e.code==="NumpadDivide")){e.preventDefault();toggleComment();return}
+    if(mod&&!e.altKey&&!e.shiftKey&&e.code==="KeyD"){e.preventDefault();duplicate();return}
+    if(e.altKey&&e.shiftKey&&(k==="ArrowUp"||k==="ArrowDown")){e.preventDefault();moveLines(k==="ArrowUp");return}
+    if(e.altKey||mod)return;
+    const v=ta.value,a=ta.selectionStart,b=ta.selectionEnd,nx=v[b]||"",pv=v[a-1]||"";
+    const ls=v.lastIndexOf("\n",a-1)+1,before=v.slice(ls,a);
+    if(k==="Enter"&&!e.shiftKey){
+      e.preventDefault();
+      let ind=before.match(/^[ \t]*/)[0];const code=before.replace(/#.*$/,"").trimEnd();
+      const PAIR={"(":")","[":"]","{":"}"};
+      if(/:$/.test(code))ind+=IND;
+      else if(/^\s*(return|pass|break|continue|raise)\b/.test(code)&&ind.length>=4)ind=ind.slice(0,ind.length-4);
+      else if(PAIR[code.slice(-1)]){
+        const inner=ind+IND;
+        if(PAIR[code.slice(-1)]===nx){edit(a,b,"\n"+inner+"\n"+ind,a+1+inner.length);return}
+        ind=inner;
+      }
+      edit(a,b,"\n"+ind);return;
+    }
+    if(k==="Tab"){
+      e.preventDefault();
+      if(e.shiftKey){mapLines(dedentL);return}
+      if(v.slice(a,b).includes("\n")){mapLines(indentL);return}
+      const col=a-ls;edit(a,b,IND.slice(col%4));return;
+    }
+    if(k==="Backspace"&&a===b){
+      const PAIRS={"(":")","[":"]","{":"}",'"':'"',"'":"'"};
+      if(a>0&&PAIRS[pv]===nx){e.preventDefault();edit(a-1,a+1,"");return}
+      if(before.length&&/^ +$/.test(before)){e.preventDefault();const n=before.length%4||4;edit(a-n,a,"");return}
+      return;
+    }
+    if(k==="Home"&&!e.shiftKey&&a===b){
+      const fi=ls+v.slice(ls).match(/^[ \t]*/)[0].length;
+      e.preventDefault();const t=a===fi?ls:fi;ta.setSelectionRange(t,t);caret();return;
+    }
+    if(k.length!==1)return;
+    const OPEN={"(":")","[":"]","{":"}"},isQ=k==='"'||k==="'",free=nx===""||/[\s)\]}.,;:]/.test(nx);
+    if(a!==b&&(OPEN[k]||isQ)){e.preventDefault();edit(a,b,k+v.slice(a,b)+(OPEN[k]||k),a+1,b+1);return}
+    if(")]}".includes(k)&&nx===k){e.preventDefault();ta.setSelectionRange(a+1,a+1);caret();return}
+    if(OPEN[k]&&free){e.preventDefault();edit(a,a,k+OPEN[k],a+1);return}
+    if(isQ){
+      if(nx===k){e.preventDefault();ta.setSelectionRange(a+1,a+1);caret();return}
+      const wordPrev=/[\p{L}\p{N}_]/u.test(pv),prefix=/[rRbBfFuU]/.test(pv)&&!/[\p{L}\p{N}_]/u.test(v[a-2]||"");
+      if(wordPrev&&!prefix)return;
+      if(free){e.preventDefault();edit(a,a,k+k,a+1);return}
+    }
+    if(k===":"&&nx===""&&/^\s*(else|elif\b.*|except\b.*|finally)$/.test(before)){
+      const ind=before.match(/^ */)[0].length,lines=v.slice(0,ls).split("\n");
+      let pi=-1;for(let i=lines.length-1;i>=0;i--){if(lines[i].trim()){pi=i;break}}
+      if(pi>=0&&lines[pi].match(/^ */)[0].length===ind&&!/:\s*(#.*)?$/.test(lines[pi])){
+        let t=-1;for(let i=pi-1;i>=0;i--){if(lines[i].trim()&&lines[i].match(/^ */)[0].length<ind){t=lines[i].match(/^ */)[0].length;break}}
+        if(t>=0){e.preventDefault();edit(ls,a," ".repeat(t)+before.trim()+":");return}
+      }
+    }
+  });
+}
 function codeHTML(s,x){
   const v=typeof x.v==="string"?x.v:(s.starter||"");
   const msg=(CODE_MSG&&CODE_MSG.k===cur.li+"-"+cur.si)?CODE_MSG.html:"";
   return `<div class="quiz${x.ok?" ok":x.att&&x.last===false?" bad":""}" id="quiz"><span class="qt">Напишите программу</span>`+verdict(x,"Верно — все тесты пройдены!","Программа пока не проходит все тесты.")+
-    `<div class="codewrap"><textarea class="code-ed" id="ced" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Код программы"${x.ok?" readonly":""}>${esc(v)}</textarea></div>`+
+    `<div class="codewrap idew"><div class="ide" id="ide"><div class="gut" id="gut" aria-hidden="true"><div class="gin" id="gin"></div></div><div class="istk"><div class="curl" id="curl"></div><pre class="hl" aria-hidden="true"><code id="hlc"></code></pre><textarea class="code-ed" id="ced" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Код программы"${x.ok?" readonly":""}>${esc(v)}</textarea></div></div>`+
+    `<div class="idebar"><span id="idepos">Стр. 1, ст. 1</span><span class="idehint">${/Mac|iPhone|iPad/.test(navigator.platform||"")?"⌘":"Ctrl"}+Enter — запустить · ${/Mac|iPhone|iPad/.test(navigator.platform||"")?"⌘":"Ctrl"}+/ — комментарий · ${/Mac|iPhone|iPad/.test(navigator.platform||"")?"⌘":"Ctrl"}+D — копия строки · Tab / Shift+Tab — отступ</span></div></div>`+
     runPanel(s,x)+
     `<div class="runres" id="runres">${msg}</div>`+actions(s,x)+`</div>`;
 }
@@ -995,27 +1184,7 @@ function wire(s,x){
     const ri=$("runin");if(ri)ri.oninput=()=>{x.rin=ri.value;save()};
     const rb=$("runbtn");if(rb)rb.onclick=()=>runOnly(s,x);
     const ta=$("ced");
-    if(ta){
-      ta.oninput=()=>{x.v=ta.value;x.last=null;save()};
-      const ins=txt=>{ta.focus();if(!document.execCommand("insertText",false,txt)){const a=ta.selectionStart,b=ta.selectionEnd;ta.setRangeText(txt,a,b,"end");ta.dispatchEvent(new Event("input",{bubbles:true}))}};
-      ta.onkeydown=e=>{
-        if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();runOnly(s,x);return}
-        if(e.isComposing||e.altKey)return;
-        if(e.key==="Enter"&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey){
-          const v=ta.value,p=ta.selectionStart,ls=v.lastIndexOf("\n",p-1)+1,before=v.slice(ls,p);
-          let ind=(before.match(/^[ \t]*/)||[""])[0];
-          if(/:\s*$/.test(before.replace(/#.*$/,"")))ind+="    ";
-          e.preventDefault();ins("\n"+ind);return}
-        if(e.key==="Tab"&&!e.ctrlKey&&!e.metaKey){
-          e.preventDefault();
-          const v=ta.value,a=ta.selectionStart,b=ta.selectionEnd;
-          if(e.shiftKey){
-            const ls=v.lastIndexOf("\n",a-1)+1,m=v.slice(ls).match(/^( {1,4}|\t)/);
-            if(m){ta.setRangeText("",ls,ls+m[0].length,"preserve");ta.setSelectionRange(Math.max(ls,a-m[0].length),Math.max(ls,b-m[0].length));ta.dispatchEvent(new Event("input",{bubbles:true}))}
-          }else ins("    ");
-        }
-      };
-    }
+    if(ta)ideInit(ta,s,x,()=>runOnly(s,x));
   }else{
     document.querySelectorAll(".frow input,.ftable input").forEach(inp=>{
       inp.oninput=()=>{x.v=x.v||[];(x.v[inp.dataset.f]=x.v[inp.dataset.f]||[])[inp.dataset.k]=inp.value;inp.classList.remove("ok","bad");save()};
