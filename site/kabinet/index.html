@@ -467,8 +467,27 @@ async function api(action,body,params){
   if(!j.ok)throw new Error(j.error||"Ошибка");
   return j;
 }
+/* список курсов (~440 КБ): с таймаутом, повторами и запасной копией — в школьной сети он мог «зависнуть» или прийти подменённым */
+async function loadCourses(){
+  let last=null;
+  for(let i=0;i<3;i++){
+    if(i)await new Promise(x=>setTimeout(x,700*i));
+    const ac=typeof AbortController!=="undefined"?new AbortController():null,tm=ac?setTimeout(()=>ac.abort(),20000):0;
+    try{
+      const r=await fetch("courses.json",ac?{cache:"no-cache",signal:ac.signal}:{cache:"no-cache"});
+      if(!r.ok)throw new Error("HTTP "+r.status);
+      const j=await r.json();
+      if(!j||!Array.isArray(j.courses))throw new Error("в ответе нет списка курсов");
+      try{localStorage.setItem("kab-cat",JSON.stringify(j.courses))}catch(e){}
+      return j.courses;
+    }catch(e){last=e}finally{if(tm)clearTimeout(tm)}
+  }
+  try{const c=JSON.parse(localStorage.getItem("kab-cat")||"null");if(Array.isArray(c)&&c.length)return c}catch(e){}
+  const e=new Error("Не удалось загрузить список курсов. Проверьте интернет и попробуйте ещё раз.");
+  e.net=true;e.detail="courses.json · "+(last?last.name+": "+last.message:"нет ответа");throw e;
+}
 async function catalog(){
-  if(!CAT){const r=await fetch("courses.json",{cache:"no-store"});CAT=(await r.json()).courses;
+  if(!CAT){CAT=await loadCourses();
     // закрытые варианты (СтатГрад и т. п.) — только для вошедших
     if(ME){try{CAT=CAT.concat((await api("materials")).materials||[])}catch(e){}}}
   return CAT;
