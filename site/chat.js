@@ -5,6 +5,9 @@
    Подключается из newyear.js (эта часть не выключается после праздников). */
 (function () {
   if (window.__chat) return; window.__chat = 1;
+  // ВЫКЛЮЧАТЕЛЬ ЧАТА: false — чата на сайте нет, кнопка не показывается и сервер не опрашивается. Чтобы вернуть чат, поставьте true.
+  var ENABLED = false;
+  if (!ENABLED) return;
   var me = document.currentScript, src = (me && me.src) || location.origin + '/inf/chat.js';
   var ROOT = src.replace(/chat\.js(\?.*)?$/, ''), API = ROOT + 'api/index.php';
   var TAGS = ['👑 Чемпион', '🖤 Тёмный принц', '🐳 Дипсик-мастер', '👸 Принцесса', '🍦 Воздушный рожок', '🚀 Ракета', '🍀 Счастливая семёрка'];
