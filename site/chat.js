@@ -8,7 +8,7 @@
   var me = document.currentScript, src = (me && me.src) || location.origin + '/inf/chat.js';
   var ROOT = src.replace(/chat\.js(\?.*)?$/, ''), API = ROOT + 'api/index.php';
   var TAGS = ['👑 Чемпион', '🖤 Тёмный принц', '🐳 Дипсик-мастер', '👸 Принцесса', '🍦 Воздушный рожок', '🚀 Ракета', '🍀 Счастливая семёрка'];
-  var SHOW = 5, FLOAT_MS = 20000, POLL_OPEN = 3000, POLL_CLOSED = 10000;
+  var SHOW = 5, FLOAT_MS = 20000, POLL_OPEN = 6000, POLL_CLOSED = 30000, fails = 0;   // реже опрашиваем сервер: на дешёвом хостинге десятки открытых страниц давали 504
 
   function ready(f) { document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', f) : f(); }
   ready(function () {
@@ -120,15 +120,22 @@
 
     function setDot() { dot.style.display = unread ? 'block' : 'none'; dot.textContent = unread > 9 ? '9+' : unread; }
 
+    // пауза между опросами: при сбоях растёт вдвое (до 5 минут), плюс случайный разброс, чтобы все страницы не стучались разом
+    function nextDelay() {
+      var d = (open ? POLL_OPEN : POLL_CLOSED) * Math.pow(2, Math.min(fails, 4));
+      return Math.min(d, 300000) * (0.8 + Math.random() * 0.4);
+    }
+
     function poll() {
       clearTimeout(timer);
       if (guest) return;
-      if (document.hidden && !first) { timer = setTimeout(poll, POLL_CLOSED); return; }
+      if (document.hidden && !first) { timer = setTimeout(poll, 60000); return; }   // вкладка в фоне — сервер не трогаем (вернёмся при её открытии)
       fetch(API + '?action=chat&after=' + lastId, { credentials: 'same-origin', cache: 'no-store' })
         .then(function (r) { return r.json().then(function (j) { return { st: r.status, j: j }; }); })
         .then(function (res) {
           if (res.st === 401) { guest = true; if (open) showGuest(); return; }
-          if (!res.j || !res.j.ok) return;
+          if (res.st >= 500 || !res.j || !res.j.ok) { fails++; return; }
+          fails = 0;
           var now = Date.now(), skew = now - res.j.now * 1000;
           res.j.msgs.forEach(function (m) {
             if (m.id <= lastId) return;
@@ -141,8 +148,8 @@
           if (hist.length > 60) hist = hist.slice(-60);
           first = false; setDot(); render();
         })
-        .catch(function () {})
-        .then(function () { if (!guest) timer = setTimeout(poll, open ? POLL_OPEN : POLL_CLOSED); });
+        .catch(function () { fails++; })
+        .then(function () { if (!guest) timer = setTimeout(poll, nextDelay()); });
     }
     function showGuest() { note.style.display = 'block'; wrap.classList.remove('open'); }
 
