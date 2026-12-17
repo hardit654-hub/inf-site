@@ -354,6 +354,12 @@ table.mtx td input:disabled+label{cursor:default}
 .code-ed{width:100%;min-height:180px;font:14px/1.5 var(--f-mono);padding:12px 14px;border:1px solid var(--line-strong);border-radius:6px;background:var(--code-bg);color:var(--ink);resize:vertical;tab-size:4}
 .code-ed:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--green-soft)}
 .runres:empty{display:none}
+.runin{margin:8px 0}
+.runin summary{cursor:pointer;color:var(--muted);font-size:13.5px}
+.runin textarea{width:100%;margin-top:6px;font:13.5px/1.45 var(--f-mono);padding:8px 10px;border:1px solid var(--line-strong);border-radius:6px;background:var(--code-bg);color:var(--ink);resize:vertical}
+pre.runout{margin:8px 0;padding:10px 12px;border:1px solid var(--line-strong);border-left:4px solid var(--accent);border-radius:6px;background:var(--code-bg);color:var(--ink);font:14px/1.5 var(--f-mono);white-space:pre-wrap;word-break:break-word;font-variant-ligatures:none}
+pre.runout.err{border-left-color:var(--bad);color:var(--bad)}
+pre.runout[hidden]{display:none}
 .tres{padding:8px 11px;border-radius:6px;margin:6px 0;font-size:14px}
 .tres.ok{background:var(--green-soft);color:var(--green-ink)}
 .tres.bad{background:var(--bad-soft);color:var(--bad)}
@@ -855,7 +861,7 @@ function matrixHTML(s,x){
   return h+`</tbody></table></div>`+actions(s,x)+`</div>`;
 }
 /* ---------- задачи с кодом: Python в браузере (Skulpt) ---------- */
-let SKP=null,CODE_MSG=null;
+let SKP=null,CODE_MSG=null,RUN_MSG=null;  // RUN_MSG — результат пробного запуска (не отправка на проверку)
 function loadSkulpt(){
   if(SKP)return SKP;
   SKP=new Promise((res,rej)=>{
@@ -913,7 +919,32 @@ function codeHTML(s,x){
   const msg=(CODE_MSG&&CODE_MSG.k===cur.li+"-"+cur.si)?CODE_MSG.html:"";
   return `<div class="quiz${x.ok?" ok":x.att&&x.last===false?" bad":""}" id="quiz"><span class="qt">Напишите программу</span>`+verdict(x,"Верно — все тесты пройдены!","Программа пока не проходит все тесты.")+
     `<div class="codewrap"><textarea class="code-ed" id="ced" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Код программы"${x.ok?" readonly":""}>${esc(v)}</textarea></div>`+
+    runPanel(s,x)+
     `<div class="runres" id="runres">${msg}</div>`+actions(s,x)+`</div>`;
+}
+/* пробный запуск: ученик смотрит, что печатает программа, ничего не отправляя на проверку */
+function runInputOf(s,x){return typeof x.rin==="string"?x.rin:((s.tests&&s.tests[0]&&s.tests[0].in)||"")}
+function runPanel(s,x){
+  const k=cur.li+"-"+cur.si,m=RUN_MSG&&RUN_MSG.k===k?RUN_MSG:null,rin=runInputOf(s,x);
+  return `<details class="runin"${rin?" open":""}><summary>Входные данные для запуска</summary><textarea id="runin" rows="3" spellcheck="false" autocapitalize="off" aria-label="Входные данные для запуска" placeholder="Что читает input(): каждое значение с новой строки">${esc(rin)}</textarea></details>`+
+    `<pre class="runout${m&&m.err?" err":""}" id="runout"${m?"":" hidden"}>${m?esc(m.text):""}</pre>`;
+}
+async function runOnly(s,x){
+  const code=(typeof x.v==="string"?x.v:(s.starter||""));
+  if(!code.trim()){flash("Напишите программу");return}
+  const btn=$("runbtn"),out=$("runout");
+  if(btn){btn.disabled=true;btn.dataset.t=btn.textContent;btn.textContent="Выполняется…"}
+  if(out){out.hidden=false;out.className="runout";out.textContent="Выполняется…"}
+  let r;
+  try{r=await runPython(code,runInputOf(s,x))}catch(e){r={ok:false,out:"",err:"Не удалось загрузить Python. Проверьте интернет и попробуйте ещё раз."}}
+  if(btn){btn.disabled=false;btn.textContent=btn.dataset.t||"▶ Запустить код"}
+  let t=String(r.out||"");
+  if(t.length>4000)t=t.slice(0,4000)+"\n… (вывод обрезан)";
+  let err=false;
+  if(!r.ok){err=true;const m=String(r.err||"Ошибка").replace(/\bon line (\d+)/g,"(строка $1)");t+=(t&&!t.endsWith("\n")?"\n":"")+m}
+  else if(!t.trim())t="(программа ничего не вывела — результат нужно напечатать через print)";
+  RUN_MSG={k:cur.li+"-"+cur.si,text:t,err};
+  const o=$("runout");if(o){o.hidden=false;o.className="runout"+(err?" err":"");o.textContent=t}
 }
 function matchHTML(s,x){
   const v=x.v||[];
@@ -927,7 +958,8 @@ function matchHTML(s,x){
 }
 function actions(s,x){
   let h=`<div class="qact">`;
-  h+=x.ok?`<button class="btn ghost" id="again">Решить снова</button>`:`<button class="btn" id="send">${s.type==="code"?"Проверить":"Отправить"}</button>`;
+  if(s.type==="code")h+=`<button class="btn ghost" id="runbtn" type="button" title="Запустить программу и посмотреть, что она выводит. Ничего не отправляется (Ctrl+Enter)">▶ Запустить код</button>`;
+  h+=x.ok?`<button class="btn ghost" id="again">Решить снова</button>`:`<button class="btn" id="send">${s.type==="code"?"Отправить на проверку":"Отправить"}</button>`;
   if(x.att) h+=`<span class="att">Неверных попыток: ${x.att}</span>`;
   if(!x.ok){const c=x.rev?0:Math.max(0,3-(x.att||0));h+=`<span class="cprize${c?"":" zero"}" title="3 монетки за решение, −1 за каждую неверную попытку">${COIN_SVG}${c?"За решение: "+c:x.rev?"Ответ показан — без монеток":"Монеток уже не будет"}</span>`}
   if(!x.ok&&x.att>=3&&!x.rev) h+=`<button class="btn warn" id="showans">Показать ответ</button>`;
@@ -962,12 +994,14 @@ function wire(s,x){
       cb.onchange=()=>{x.v=x.v||[];(x.v[cb.dataset.f]=x.v[cb.dataset.f]||[])[cb.dataset.k]=cb.checked?"1":"";cb.closest("td").classList.remove("ok","bad");x.last=null;save()};
     });
   }else if(s.type==="code"){
+    const ri=$("runin");if(ri)ri.oninput=()=>{x.rin=ri.value;save()};
+    const rb=$("runbtn");if(rb)rb.onclick=()=>runOnly(s,x);
     const ta=$("ced");
     if(ta){
       ta.oninput=()=>{x.v=ta.value;x.last=null;save()};
       const ins=txt=>{ta.focus();if(!document.execCommand("insertText",false,txt)){const a=ta.selectionStart,b=ta.selectionEnd;ta.setRangeText(txt,a,b,"end");ta.dispatchEvent(new Event("input",{bubbles:true}))}};
       ta.onkeydown=e=>{
-        if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();submit(s,x);return}
+        if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();runOnly(s,x);return}
         if(e.isComposing||e.altKey)return;
         if(e.key==="Enter"&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey){
           const v=ta.value,p=ta.selectionStart,ls=v.lastIndexOf("\n",p-1)+1,before=v.slice(ls,p);
@@ -1010,7 +1044,7 @@ async function submit(s,x){
     if(!code){flash("Напишите программу");return}
     const btn=$("send");if(btn){btn.disabled=true;btn.dataset.t=btn.textContent;btn.textContent="Проверяем…"}
     const res=await runTests(s,code);
-    if(btn){btn.disabled=false;btn.textContent=btn.dataset.t||"Проверить"}
+    if(btn){btn.disabled=false;btn.textContent=btn.dataset.t||"Отправить на проверку"}
     CODE_MSG={k:cur.li+"-"+cur.si,html:res.html};
     good=res.ok;
     if(!good){x.last=false;x.att=(x.att||0)+1;save();render();return}
