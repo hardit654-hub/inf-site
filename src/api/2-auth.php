@@ -102,6 +102,25 @@ function make_password(): string {
     for ($i = 0; $i < 4; $i++) $p .= $abc[random_int(0, strlen($abc) - 1)];
     return $p;
 }
+/* Пароль ученика хранится ещё и зашифрованным (AES-256-GCM), чтобы учитель мог его посмотреть.
+   Ключ получается из config.php (его нет ни в репозитории, ни в базе): дамп базы сам по себе пароли не раскрывает. */
+function pw_key(): string {
+    global $CFG;
+    return hash('sha256', 'inf-pw-v1|' . ($CFG['dsn'] ?? '') . '|' . ($CFG['user'] ?? '') . '|' . ($CFG['pass'] ?? '') . '|' . ($CFG['setup_code'] ?? ''), true);
+}
+function pw_seal(string $p): ?string {
+    if (!function_exists('openssl_encrypt')) return null;
+    $iv = random_bytes(12); $tag = '';
+    $ct = openssl_encrypt($p, 'aes-256-gcm', pw_key(), OPENSSL_RAW_DATA, $iv, $tag);
+    return $ct === false ? null : base64_encode($iv . $tag . $ct);
+}
+function pw_open($s): ?string {
+    if (!$s || !function_exists('openssl_decrypt')) return null;
+    $b = base64_decode((string)$s, true);
+    if ($b === false || strlen($b) < 29) return null;
+    $p = openssl_decrypt(substr($b, 28), 'aes-256-gcm', pw_key(), OPENSSL_RAW_DATA, substr($b, 0, 12), substr($b, 12, 16));
+    return $p === false ? null : $p;
+}
 function clean_name($s): string {
     $s = trim(preg_replace('/\s+/u', ' ', (string)$s));
     if ($s === '' || mb_strlen($s, 'UTF-8') > 80) fail('Укажите имя (до 80 символов)');

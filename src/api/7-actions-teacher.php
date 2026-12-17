@@ -46,7 +46,9 @@ case 'student_create':
     $pass = make_password();
     q('INSERT INTO inf_users (login, name, role, pass_hash, note, cat, created_at) VALUES (?,?,?,?,?,?,?)',
         [$login, $name, 'student', password_hash($pass, PASSWORD_DEFAULT), $note, $cat, time()]);
-    out(['ok' => true, 'student' => ['id' => (int)$pdo->lastInsertId(), 'login' => $login, 'name' => $name, 'note' => $note, 'cat' => $cat], 'password' => $pass]);
+    $newId = (int)$pdo->lastInsertId();
+    q('UPDATE inf_users SET pass_enc = ? WHERE id = ?', [pw_seal($pass), $newId]);
+    out(['ok' => true, 'student' => ['id' => $newId, 'login' => $login, 'name' => $name, 'note' => $note, 'cat' => $cat], 'password' => $pass]);
 
 case 'coins_add':
     // Учитель вручную начисляет (или списывает) монетки ученику
@@ -109,7 +111,30 @@ case 'student_reset':
     $s = one("SELECT id, login FROM inf_users WHERE id = ? AND role = 'student'", [$id]);
     if (!$s) fail('Ученик не найден', 404);
     $pass = make_password();
-    q('UPDATE inf_users SET pass_hash = ? WHERE id = ?', [password_hash($pass, PASSWORD_DEFAULT), $id]);
+    q('UPDATE inf_users SET pass_hash = ?, pass_enc = ? WHERE id = ?', [password_hash($pass, PASSWORD_DEFAULT), pw_seal($pass), $id]);
+    q('DELETE FROM inf_sessions WHERE user_id = ?', [$id]);
+    out(['ok' => true, 'login' => $s['login'], 'password' => $pass]);
+
+case 'student_password_show':
+    // учитель смотрит пароль ученика (если он сохранён); null — пароль неизвестен, можно задать новый
+    need_post();
+    need_teacher();
+    $id = (int)arg('id');
+    $s = one("SELECT login, name, pass_enc FROM inf_users WHERE id = ? AND role = 'student'", [$id]);
+    if (!$s) fail('Ученик не найден', 404);
+    out(['ok' => true, 'login' => $s['login'], 'password' => pw_open($s['pass_enc'])]);
+
+case 'student_password_set':
+    // учитель задаёт ученику конкретный пароль; ученик разлогинивается на всех устройствах
+    need_post();
+    need_teacher();
+    $id = (int)arg('id');
+    $s = one("SELECT login FROM inf_users WHERE id = ? AND role = 'student'", [$id]);
+    if (!$s) fail('Ученик не найден', 404);
+    $pass = (string)arg('password');
+    if (mb_strlen($pass, 'UTF-8') < 4 || mb_strlen($pass, 'UTF-8') > 64) fail('Пароль: от 4 до 64 символов');
+    if (trim($pass) !== $pass) fail('Уберите пробелы в начале и в конце пароля');
+    q('UPDATE inf_users SET pass_hash = ?, pass_enc = ? WHERE id = ?', [password_hash($pass, PASSWORD_DEFAULT), pw_seal($pass), $id]);
     q('DELETE FROM inf_sessions WHERE user_id = ?', [$id]);
     out(['ok' => true, 'login' => $s['login'], 'password' => $pass]);
 

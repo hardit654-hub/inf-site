@@ -42,12 +42,25 @@ async function api(action,body,params){
   const noNet=()=>{const e=new Error("Нет связи с сервером. Проверьте интернет.");e.net=true;
     e.detail=(last?last.name+": "+last.message:"ответ не получен")+" · "+url;return e};
   const why=r=>{const e=new Error("Сервер ответил ошибкой ("+r.status+")");e.net=true;e.status=r.status;e.detail="HTTP "+r.status+" · "+url;return e};
-  let r=null,last=null;
-  // два коротких повтора: мобильный интернет иногда роняет первый запрос
+  let r=null,last=null,tries=0,t0=Date.now();
+  // повторы: мобильный интернет иногда роняет первый запрос или подвешивает его
   for(let i=0;i<3;i++){
-    try{r=await fetch(url,opt);break}
-    catch(e){last=e;if(i<2)await new Promise(x=>setTimeout(x,700*(i+1)))}
+    if(i)await new Promise(x=>setTimeout(x,700*i));
+    tries=i+1;
+    try{
+      // таймаут: сеть, которая «висит», иначе заставила бы ждать вечно
+      const ac=typeof AbortController!=="undefined"?new AbortController():null;
+      if(ac){
+        // гонка: ответ сервера или таймаут — что случится первым
+        await Promise.race([
+          fetch(url,Object.assign({},opt,{signal:ac.signal})),
+          new Promise((ok,no)=>setTimeout(()=>{try{ac.abort()}catch(e){}no(new DOMException("timed out","AbortError"))},12000))
+        ]).then(j=>{r=j},e=>{last=e});
+      }else{r=await fetch(url,opt)}
+      if(r)break;
+    }catch(e){last=e}
   }
+  api.log={url,ms:Date.now()-t0,tries,err:last?last.name+": "+last.message:"",online:navigator.onLine,ua:navigator.userAgent.slice(0,60)};
   if(!r)throw noNet();
   let j=null;try{j=await r.json()}catch(e){}
   if(!j)throw why(r);

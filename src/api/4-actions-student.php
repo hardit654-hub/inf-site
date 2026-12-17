@@ -59,7 +59,8 @@ case 'password':
     $new = (string)arg('new');
     $min = $u['role'] === 'teacher' ? 8 : 4;
     if (strlen($new) < $min) fail('Новый пароль — не короче ' . $min . ' символов');
-    q('UPDATE inf_users SET pass_hash = ? WHERE id = ?', [password_hash($new, PASSWORD_DEFAULT), $u['id']]);
+    // ученик выбрал пароль сам: учитель его уже не увидит (может задать новый)
+    q('UPDATE inf_users SET pass_hash = ?, pass_enc = NULL WHERE id = ?', [password_hash($new, PASSWORD_DEFAULT), $u['id']]);
     out(['ok' => true]);
 
 case 'progress_get':

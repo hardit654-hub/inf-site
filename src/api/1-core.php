@@ -70,6 +70,9 @@ function schema(PDO $pdo, bool $mysql) {
     catch (Exception $e) { $pdo->exec('ALTER TABLE inf_users ADD COLUMN grade INT NOT NULL DEFAULT 0'); }
     try { $pdo->query('SELECT courses FROM inf_users LIMIT 0'); }
     catch (Exception $e) { $pdo->exec("ALTER TABLE inf_users ADD COLUMN courses VARCHAR(255) NOT NULL DEFAULT ''"); }
+    // пароль ученика в зашифрованном виде (его видит только учитель; хэш для входа хранится отдельно)
+    try { $pdo->query('SELECT pass_enc FROM inf_users LIMIT 0'); }
+    catch (Exception $e) { $pdo->exec('ALTER TABLE inf_users ADD COLUMN pass_enc TEXT'); }
     // бан в чате: 1 — ученик не может писать в чат сайта
     try { $pdo->query('SELECT chat_ban FROM inf_users LIMIT 0'); }
     catch (Exception $e) { $pdo->exec('ALTER TABLE inf_users ADD COLUMN chat_ban INT NOT NULL DEFAULT 0'); }

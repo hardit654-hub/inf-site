@@ -4,10 +4,7 @@ async function route(){
   try{
     if(!ME){const h=await api("health");viewLogin(h.teacher);return}
     ME.role==="teacher"?await viewTeacher():await viewStudent();
-  }catch(e){app.innerHTML=`<div class="card narrow"><div class="msg">${esc(e.message)}</div>
-    <p class="hint">${isNet(e)?`<button class="btn" type="button" id="retry">Попробовать снова</button><span class="muted"> Если не помогает — выключите и включите интернет или откройте кабинет с другого устройства.</span>`:`<a href="">Обновить страницу</a>`}</p>
-    ${e.detail?`<details class="err"><summary>Что именно не сработало</summary><code>${esc(e.detail)}</code></details>`:""}</div>`;
-    const b=document.getElementById("retry");if(b)b.onclick=()=>{app.innerHTML=`<div class="loading">Загрузка…</div>`;route()}}
+  }catch(e){showNetError(e,()=>{app.innerHTML=`<div class="loading">Загрузка…</div>`;route()})}
 }
 document.getElementById("logout").onclick=async()=>{try{await api("logout",{})}catch(e){}ME=null;clearLocal();route()};
 
@@ -21,13 +18,24 @@ document.getElementById("logout").onclick=async()=>{try{await api("logout",{})}c
 })();
 
 /* первая загрузка: узнаём, кто вошёл. Если связи нет — та же подсказка с кнопкой повтора */
+/* сообщение «нет связи»: кнопка повтора + технические подробности для меня */
+function showNetError(e,retry){
+  app.innerHTML=`<div class="card narrow"><div class="msg">${esc(e.message)}</div>
+    <p class="hint">${isNet(e)?`<button class="btn" type="button" id="retry">Попробовать снова</button><span class="muted"> Если не помогает — выключите и включите интернет или откройте кабинет с другого устройства.</span>`:`<a href="">Обновить страницу</a>`}</p>
+    ${e.detail?`<details class="err"${e.net?" open":""}><summary>Что именно не сработало</summary><code>${esc(e.detail)}</code>${api.log?`<code>${esc(netHint())}</code>`:""}</details>`:""}</div>`;
+  const b=document.getElementById("retry");if(b)b.onclick=()=>{app.innerHTML=`<div class="loading">Загрузка…</div>`;retry()};
+}
+/* подсказка, которая объясняет причину по-человечески */
+function netHint(){
+  const L=api.log||{};
+  if(!L.online)return"На устройстве выключен интернет.";
+  if(/AbortError/.test(L.err||""))return"Запрос три раза не дошёл до сервера за 12 секунд. Сайт у вас открылся, а к серверу кабинета связь не проходит — так бывает, когда мобильный провайдер или SIM-роутер блокирует часть соединений.";
+  if(/Failed to fetch|NetworkError|Load failed/i.test(L.err||""))return"Браузер не смог связаться с сервером. Обычно это значит, что связь блокирует провайдер, роутер или расширение в браузере.";
+  return"Подробности: "+L.err;
+}
 (async function boot(){
   try{ME=(await api("me")).user;if(ME&&nextUrl()){location.replace(nextUrl());return}}
-  catch(e){app.innerHTML=`<div class="card narrow"><div class="msg">${esc(e.message)}</div>
-    <p class="hint">${isNet(e)?`<button class="btn" type="button" id="retry">Попробовать снова</button><span class="muted"> Если не помогает — выключите и включите интернет или откройте кабинет с другого устройства.</span>`:`<a href="">Обновить страницу</a>`}</p>
-    ${e.detail?`<details class="err"><summary>Что именно не сработало</summary><code>${esc(e.detail)}</code></details>`:""}</div>`;
-    const b=document.getElementById("retry");if(b)b.onclick=()=>{app.innerHTML=`<div class="loading">Загрузка…</div>`;boot()};
-    return}
+  catch(e){showNetError(e,boot);return}
   route();
 })();
 })();

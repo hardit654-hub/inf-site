@@ -72,6 +72,9 @@ function schema(PDO $pdo, bool $mysql) {
     catch (Exception $e) { $pdo->exec('ALTER TABLE inf_users ADD COLUMN grade INT NOT NULL DEFAULT 0'); }
     try { $pdo->query('SELECT courses FROM inf_users LIMIT 0'); }
     catch (Exception $e) { $pdo->exec("ALTER TABLE inf_users ADD COLUMN courses VARCHAR(255) NOT NULL DEFAULT ''"); }
+    // пароль ученика в зашифрованном виде (его видит только учитель; хэш для входа хранится отдельно)
+    try { $pdo->query('SELECT pass_enc FROM inf_users LIMIT 0'); }
+    catch (Exception $e) { $pdo->exec('ALTER TABLE inf_users ADD COLUMN pass_enc TEXT'); }
     // бан в чате: 1 — ученик не может писать в чат сайта
     try { $pdo->query('SELECT chat_ban FROM inf_users LIMIT 0'); }
     catch (Exception $e) { $pdo->exec('ALTER TABLE inf_users ADD COLUMN chat_ban INT NOT NULL DEFAULT 0'); }
@@ -206,6 +209,25 @@ function make_password(): string {
     // 4 символа без похожих (0/o, 1/l): около 900 тысяч вариантов; подбор упирается в лимит 10 попыток за 15 минут
     for ($i = 0; $i < 4; $i++) $p .= $abc[random_int(0, strlen($abc) - 1)];
     return $p;
+}
+/* Пароль ученика хранится ещё и зашифрованным (AES-256-GCM), чтобы учитель мог его посмотреть.
+   Ключ получается из config.php (его нет ни в репозитории, ни в базе): дамп базы сам по себе пароли не раскрывает. */
+function pw_key(): string {
+    global $CFG;
+    return hash('sha256', 'inf-pw-v1|' . ($CFG['dsn'] ?? '') . '|' . ($CFG['user'] ?? '') . '|' . ($CFG['pass'] ?? '') . '|' . ($CFG['setup_code'] ?? ''), true);
+}
+function pw_seal(string $p): ?string {
+    if (!function_exists('openssl_encrypt')) return null;
+    $iv = random_bytes(12); $tag = '';
+    $ct = openssl_encrypt($p, 'aes-256-gcm', pw_key(), OPENSSL_RAW_DATA, $iv, $tag);
+    return $ct === false ? null : base64_encode($iv . $tag . $ct);
+}
+function pw_open($s): ?string {
+    if (!$s || !function_exists('openssl_decrypt')) return null;
+    $b = base64_decode((string)$s, true);
+    if ($b === false || strlen($b) < 29) return null;
+    $p = openssl_decrypt(substr($b, 28), 'aes-256-gcm', pw_key(), OPENSSL_RAW_DATA, substr($b, 0, 12), substr($b, 12, 16));
+    return $p === false ? null : $p;
 }
 function clean_name($s): string {
     $s = trim(preg_replace('/\s+/u', ' ', (string)$s));
@@ -514,7 +536,8 @@ case 'password':
     $new = (string)arg('new');
     $min = $u['role'] === 'teacher' ? 8 : 4;
     if (strlen($new) < $min) fail('Новый пароль — не короче ' . $min . ' символов');
-    q('UPDATE inf_users SET pass_hash = ? WHERE id = ?', [password_hash($new, PASSWORD_DEFAULT), $u['id']]);
+    // ученик выбрал пароль сам: учитель его уже не увидит (может задать новый)
+    q('UPDATE inf_users SET pass_hash = ?, pass_enc = NULL WHERE id = ?', [password_hash($new, PASSWORD_DEFAULT), $u['id']]);
     out(['ok' => true]);
 
 case 'progress_get':
@@ -847,7 +870,9 @@ case 'student_create':
     $pass = make_password();
     q('INSERT INTO inf_users (login, name, role, pass_hash, note, cat, created_at) VALUES (?,?,?,?,?,?,?)',
         [$login, $name, 'student', password_hash($pass, PASSWORD_DEFAULT), $note, $cat, time()]);
-    out(['ok' => true, 'student' => ['id' => (int)$pdo->lastInsertId(), 'login' => $login, 'name' => $name, 'note' => $note, 'cat' => $cat], 'password' => $pass]);
+    $newId = (int)$pdo->lastInsertId();
+    q('UPDATE inf_users SET pass_enc = ? WHERE id = ?', [pw_seal($pass), $newId]);
+    out(['ok' => true, 'student' => ['id' => $newId, 'login' => $login, 'name' => $name, 'note' => $note, 'cat' => $cat], 'password' => $pass]);
 
 case 'coins_add':
     // Учитель вручную начисляет (или списывает) монетки ученику
@@ -910,7 +935,30 @@ case 'student_reset':
     $s = one("SELECT id, login FROM inf_users WHERE id = ? AND role = 'student'", [$id]);
     if (!$s) fail('Ученик не найден', 404);
     $pass = make_password();
-    q('UPDATE inf_users SET pass_hash = ? WHERE id = ?', [password_hash($pass, PASSWORD_DEFAULT), $id]);
+    q('UPDATE inf_users SET pass_hash = ?, pass_enc = ? WHERE id = ?', [password_hash($pass, PASSWORD_DEFAULT), pw_seal($pass), $id]);
+    q('DELETE FROM inf_sessions WHERE user_id = ?', [$id]);
+    out(['ok' => true, 'login' => $s['login'], 'password' => $pass]);
+
+case 'student_password_show':
+    // учитель смотрит пароль ученика (если он сохранён); null — пароль неизвестен, можно задать новый
+    need_post();
+    need_teacher();
+    $id = (int)arg('id');
+    $s = one("SELECT login, name, pass_enc FROM inf_users WHERE id = ? AND role = 'student'", [$id]);
+    if (!$s) fail('Ученик не найден', 404);
+    out(['ok' => true, 'login' => $s['login'], 'password' => pw_open($s['pass_enc'])]);
+
+case 'student_password_set':
+    // учитель задаёт ученику конкретный пароль; ученик разлогинивается на всех устройствах
+    need_post();
+    need_teacher();
+    $id = (int)arg('id');
+    $s = one("SELECT login FROM inf_users WHERE id = ? AND role = 'student'", [$id]);
+    if (!$s) fail('Ученик не найден', 404);
+    $pass = (string)arg('password');
+    if (mb_strlen($pass, 'UTF-8') < 4 || mb_strlen($pass, 'UTF-8') > 64) fail('Пароль: от 4 до 64 символов');
+    if (trim($pass) !== $pass) fail('Уберите пробелы в начале и в конце пароля');
+    q('UPDATE inf_users SET pass_hash = ?, pass_enc = ? WHERE id = ?', [password_hash($pass, PASSWORD_DEFAULT), pw_seal($pass), $id]);
     q('DELETE FROM inf_sessions WHERE user_id = ?', [$id]);
     out(['ok' => true, 'login' => $s['login'], 'password' => $pass]);
 

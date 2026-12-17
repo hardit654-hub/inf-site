@@ -25,8 +25,24 @@ async function viewTeacher(){
 }
 function credText(login,pass){return "Сайт: "+SITE+"\nЛогин: "+login+"\nПароль: "+pass}
 function credBox(name,login,pass){
-  return `<div class="cred"><p>Данные для входа <b>${esc(name)}</b> — пароль показывается один раз, отправьте его ученику сейчас:</p>
+  return `<div class="cred"><p>Данные для входа <b>${esc(name)}</b> — отправьте их ученику. Позже пароль можно посмотреть кнопкой «Пароль» в списке:</p>
    <pre id="ct">${esc(credText(login,pass))}</pre><button class="btn small" id="cp" type="button">Скопировать</button></div>`;
+}
+/* пароль ученика: посмотреть и задать свой */
+function showPw(s,j,note){
+  const slot=document.getElementById("pwslot");if(!slot)return;
+  slot.innerHTML=`<div class="card"><h2>Пароль: ${esc(s.name)}</h2>
+   ${j.password?`<div class="cred" style="margin-top:0"><pre id="ct">${esc(credText(j.login,j.password))}</pre><button class="btn small" id="cp" type="button">Скопировать</button></div>`
+    :`<p class="sub">Логин: <b class="mono">${esc(j.login)}</b>. Пароль этого ученика на сайте не сохранён: он создан раньше, чем появилась эта функция, или ученик сменил его сам. Задайте новый — после этого его можно будет смотреть здесь.</p>`}
+   <form id="pwf2" style="margin-top:14px"><div class="row"><div class="field" style="flex-basis:240px"><label for="pwn">Новый пароль (4–64 символа)</label><input id="pwn" type="text" minlength="4" maxlength="64" autocomplete="off" autocapitalize="none" spellcheck="false" required></div>
+   <button class="btn" id="pwb">Сохранить пароль</button><button class="btn ghost" type="button" id="pwx">Закрыть</button></div><div id="pwm" ${note?"":"hidden"} class="msg${note?" good":""}">${note?esc(note):""}</div></form></div>`;
+  bindCopy();
+  document.getElementById("pwx").onclick=()=>{slot.innerHTML=""};
+  const f=document.getElementById("pwf2");
+  f.onsubmit=async e=>{e.preventDefault();const m=document.getElementById("pwm"),b=document.getElementById("pwb");setBusy(b,true,"Сохраняем…");
+    try{const r=await api("student_password_set",{id:s.id,password:f.pwn.value});showPw(s,{login:r.login,password:r.password},"Пароль изменён. Ученик вышел из кабинета на всех устройствах и войдёт с новым паролем.")}
+    catch(err){msg(m,err.message);setBusy(b,false)}};
+  slot.scrollIntoView({behavior:"smooth",block:"center"});
 }
 function bindCopy(){const b=document.getElementById("cp");if(!b)return;b.onclick=async()=>{const t=document.getElementById("ct").textContent;
   try{await navigator.clipboard.writeText(t);b.textContent="Скопировано"}catch(e){const r=document.createRange();r.selectNodeContents(document.getElementById("ct"));const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent="Выделено — нажмите Копировать"}
@@ -34,14 +50,14 @@ function bindCopy(){const b=document.getElementById("cp");if(!b)return;b.onclick
 function paneStudents(cred){
   const pane=document.getElementById("pane");
   const V=visible();
-  pane.innerHTML=`<datalist id="grplist">${groups().map(([g])=>`<option value="${esc(g)}">`).join("")}</datalist>${filterBar(true)}<div id="editslot"></div><div id="scslot">${SC_ID?scCard():""}</div>
+  pane.innerHTML=`<datalist id="grplist">${groups().map(([g])=>`<option value="${esc(g)}">`).join("")}</datalist>${filterBar(true)}<div id="pwslot"></div><div id="editslot"></div><div id="scslot">${SC_ID?scCard():""}</div>
    <div class="card"><h2>Ученики · ${esc(fLabel())} · ${V.length}</h2>
     ${V.length?`<div class="bulk" id="bulk"><span class="bn" id="bn">Отметьте учеников галочками, чтобы перенести сразу нескольких</span>
      <span class="bacts"><button class="btn small" type="button" data-bcat="Школа" disabled>→ Школа</button><button class="btn small" type="button" data-bcat="Репетиторство" disabled>→ Репетиторство</button>
      <span class="bgrp"><input id="bg" list="grplist" placeholder="10 класс" aria-label="Класс для выбранных"><button class="btn ghost small" type="button" id="bgb" disabled>Поставить класс</button></span></span></div>`:""}
     <div class="tbl-wrap"><table><thead><tr><th class="ck">${V.length?'<input type="checkbox" id="ckall" aria-label="Отметить всех">':""}</th><th>Имя</th><th class="hide-sm">Логин</th><th>Категория и класс</th><th>Монетки</th><th>Занятия и ДЗ</th><th class="hide-sm">Был на сайте</th><th></th></tr></thead><tbody>
     ${V.length?V.map(s=>`<tr><td class="ck"><input type="checkbox" class="ck1" value="${s.id}" aria-label="Отметить: ${esc(s.name)}"></td><td>${esc(s.name)}${s.chat_ban?` <span class="chip2 wait">бан в чате</span>`:""}</td><td class="mono hide-sm">${esc(s.login)}</td><td><span class="mv">${CATS.map(c=>`<button type="button" data-mv="${s.id}" data-cat="${c}" aria-pressed="${catOf(s)===c}">${c}</button>`).join("")}</span>${grpOf(s)?`<div class="muted mvg">${esc(grpOf(s))}</div>`:""}</td><td><span class="ccell">${COIN}${s.coins||0}</span></td><td class="sum">${s.info&&s.info.schedule.length?s.info.schedule.map(x=>DS[x.day]+" "+x.time).join(", "):'<span class="muted">без расписания</span>'}<br>ДЗ: ${hwChip(s.info)}</td><td class="hide-sm muted">${ago(s.last_seen)}</td>
-       <td class="acts"><button class="btn small" data-info="${s.id}">Занятия и ДЗ</button><button class="btn ghost small" data-prog="${s.id}">Прогресс</button><button class="btn ghost small" data-reset="${s.id}">Новый пароль</button><button class="btn ${s.chat_ban?"":"danger "}small" data-ban="${s.id}" title="Запретить писать в чат сайта">${s.chat_ban?"Снять бан":"Бан"}</button><button class="btn danger small" data-del="${s.id}">Удалить</button></td></tr>`).join("")
+       <td class="acts"><button class="btn small" data-info="${s.id}">Занятия и ДЗ</button><button class="btn ghost small" data-prog="${s.id}">Прогресс</button><button class="btn ghost small" data-pw="${s.id}">Пароль</button><button class="btn ghost small" data-reset="${s.id}">Новый пароль</button><button class="btn ${s.chat_ban?"":"danger "}small" data-ban="${s.id}" title="Запретить писать в чат сайта">${s.chat_ban?"Снять бан":"Бан"}</button><button class="btn danger small" data-del="${s.id}">Удалить</button></td></tr>`).join("")
      :`<tr><td colspan="8" class="empty">${STUDENTS.length?"В этой группе пока никого.":"Пока никого. Добавьте первого ученика выше."}</td></tr>`}
     </tbody></table></div></div>
    <div class="card"><h2>Добавить ученика</h2><p class="sub">Логин придумается сам из имени, пароль — случайный.</p>
@@ -75,6 +91,9 @@ function paneStudents(cred){
   pane.querySelectorAll("[data-ban]").forEach(btn=>btn.onclick=async()=>{const s=STUDENTS.find(x=>x.id===+btn.dataset.ban),on=!s.chat_ban;
     if(on&&!confirm("Забанить «"+s.name+"» в чате? Писать в чат он больше не сможет."))return;
     try{await api("student_ban",{id:s.id,ban:on?1:0});STUDENTS=(await api("students")).students;paneStudents()}catch(err){alert(err.message)}});
+  pane.querySelectorAll("[data-pw]").forEach(btn=>btn.onclick=async()=>{
+    const s=STUDENTS.find(x=>x.id===+btn.dataset.pw);
+    try{showPw(s,await api("student_password_show",{id:s.id}))}catch(err){alertBox(err.message)}});
   pane.querySelectorAll("[data-reset]").forEach(btn=>btn.onclick=async()=>{
     const s=STUDENTS.find(x=>x.id===+btn.dataset.reset);
     if(!btn.classList.contains("sure")){btn.classList.add("sure");btn.textContent="Точно сбросить?";setTimeout(()=>{btn.classList.remove("sure");btn.textContent="Новый пароль"},4000);return}
