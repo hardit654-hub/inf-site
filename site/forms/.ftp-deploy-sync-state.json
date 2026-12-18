@@ -1,13 +1,13 @@
 {
     "description": "DO NOT DELETE THIS FILE. This file is used to keep track of which files have been synced in the most recent deployment. If you delete this file a resync will need to be done (which can take a while) - read more: https://github.com/SamKirkland/FTP-Deploy-Action",
     "version": "1.0.0",
-    "generatedTime": 1797528099374,
+    "generatedTime": 1797597499320,
     "data": [
         {
             "type": "file",
             "name": ".ftp-deploy-sync-state.json",
             "size": 3320,
-            "hash": "753f14653c594bae73de057f2da09f45bd84004ec0d65a8368d94f7a7f2e4953"
+            "hash": "dd92c1dab187635f757c2120a7bd5c986decd1aed09f29fbfb4a1b2a1196ca5d"
         },
         {
             "type": "folder",
@@ -16,8 +16,8 @@
         {
             "type": "file",
             "name": "index.html",
-            "size": 88925,
-            "hash": "9702352f287f365ef125de7331a7d37a13b86581c9c9c5d67ef8efb07fce3f1d"
+            "size": 89173,
+            "hash": "b71be1e6febd12d1bdc58db8c63ce988968e54cb14416b62772c22553ce44f5b"
         },
         {
             "type": "file",
@@ -75,15 +75,15 @@
         },
         {
             "type": "file",
-            "name": "img/photo-6.jpg",
-            "size": 165238,
-            "hash": "c59060f590cd64fa89e65534bbb87a1726523249c75d612947c1f3ff0ead501e"
-        },
-        {
-            "type": "file",
             "name": "img/photo-5.jpg",
             "size": 373404,
             "hash": "3decdc1d8c0d1246ae02c049844135b78d63f9e678368e72227b8a00b89e89ee"
+        },
+        {
+            "type": "file",
+            "name": "img/photo-6.jpg",
+            "size": 165238,
+            "hash": "c59060f590cd64fa89e65534bbb87a1726523249c75d612947c1f3ff0ead501e"
         },
         {
             "type": "file",
