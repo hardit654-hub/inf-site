@@ -1,6 +1,7 @@
 import json, re
 from solve import h, SALT
 from gen import VARS, text11
+CUSTOM_JS=open("tools/kr3/_custom.js",encoding="utf-8").read()
 src=open('src/kr1/index.html',encoding='utf-8').read()
 def rep(old,new,cnt=1):
     global src
@@ -9,11 +10,11 @@ def rep(old,new,cnt=1):
 rep("<title>Контрольная по информатике</title>","<title>Контрольная работа № 3 по информатике</title>")
 rep("<h1>Контрольная работа: задания 1, 4, 11, 12</h1>","<h1>Контрольная работа № 3: задания 1, 4, 11, 12</h1>")
 rep('''    <button class="tab" role="tab" id="tab-1" data-v="1">Вариант 1</button>
-    <button class="tab" role="tab" id="tab-2" data-v="2">Вариант 2</button>''',"\n".join(f'    <button class="tab" role="tab" id="tab-{i}" data-v="{i}">Вариант {i}</button>' for i in range(1,5)))
-rep("ans:{1:{},2:{}}","ans:{1:{},2:{},3:{},4:{}}",2)
-rep('["1","2"].some','["1","2","3","4"].some')
+    <button class="tab" role="tab" id="tab-2" data-v="2">Вариант 2</button>''',"\n".join(f'    <button class="tab" role="tab" id="tab-{i}" data-v="{i}">Вариант {i}{" · на исправление" if i==5 else ""}</button>' for i in range(1,6)))
+rep("ans:{1:{},2:{}}","ans:{1:{},2:{},3:{},4:{},5:{}}",2)
+rep('["1","2"].some','["1","2","3","4","5"].some')
 rep('const ST_KEY="inf-kr-state",BAK_KEY="inf-kr-backup";','const ST_KEY="inf-kr3-state",BAK_KEY="inf-kr3-backup";')
-rep("/^#v([12])$/","/^#v([1-4])$/")
+rep("/^#v([12])$/","/^#v([1-5])$/")
 rep("Задания составлены по варианту КЕГЭ «Апробация 14.05.26» (kompege.ru)","Контрольная работа № 3 · задания 1, 4, 11, 12 в формате ЕГЭ")
 rep("<h2>Объём информации</h2>","<h2>Пароли и объём информации</h2>")
 # задание 11: текст из данных варианта
@@ -46,6 +47,7 @@ rep("  const locked=!!state.done;\n  document.querySelectorAll(\"input[type=text
     $("run"+v).disabled=false;}
   const locked=!!state.done;
   document.querySelectorAll("input[type=text]:not(#pin),textarea").forEach(i=>i.disabled=locked);""")
+rep("function tasksHTML(v){\n  const d=V[v];", CUSTOM_JS)
 rep("const NUMS=[1,4,11,12];","""let SKP=null;
 function loadSkulpt(){
   if(SKP)return SKP;
@@ -77,9 +79,20 @@ Vjs="const V={\n"
 for v,d in VARS.items():
     q=" и ".join(f"из пункта {a} в пункт {b}" for a,b in d['q'])
     t4="["+",".join(f'["{l}","{c}"]' for l,c in zip(LET,d['k']))+"]"
-    Vjs+=f' {v}:{{\n  t1:{tab(d["w"])},\n  t1q:"{q}",\n  t4:{t4},\n  t11:{json.dumps(text11(d["t11"]),ensure_ascii=False)},\n  t12:{d["n12"]}\n }}'+(",\n" if v<4 else "\n")
+    Vjs+=f' {v}:{{\n  t1:{tab(d["w"])},\n  t1q:"{q}",\n  t4:{t4},\n  t11:{json.dumps(text11(d["t11"]),ensure_ascii=False)},\n  t12:{d["n12"]}\n }}'+",\n"
+import base64
+IMG1=base64.b64encode(open("sources/1/img1.2.5-1.png","rb").read()).decode()
+V5=dict(
+ t1="Определите, какова длина дороги из пункта Е в пункт Г.",
+ t4="(Е. Джобс) По каналу связи передаются сообщения, содержащие только восемь букв: Х, О, Ч, У, Г, Л, Я, Т; для передачи используется двоичный код, удовлетворяющий условию Фано. Буквы Ч, У, Х, Л, Я имеют коды 10, 000, 001, 011, 110 соответственно. Укажите наименьшую суммарную длину кодовых слов для оставшихся букв.",
+ t11="На предприятии каждой изготовленной детали присваивается серийный номер, состоящий из 68 символов. В базе данных для хранения каждого серийного номера отведено одинаковое и минимально возможное число байт. При этом используется посимвольное кодирование серийных номеров, все символы кодируются одинаковым и минимально возможным числом бит. Известно, что для хранения 680 серийных номеров требуется не менее 16 Кбайт памяти. Определите минимально возможную мощность алфавита, используемого для записи серийных номеров. В ответе запишите только целое число.",
+)
+A5={"1":"40","4":"11","11":"5","12":"999"}
+Vjs+=(" 5:{\n  custom:true,\n  img1:\"data:image/png;base64,"+IMG1+"\",\n  t1:"+json.dumps(V5["t1"],ensure_ascii=False)
+      +",\n  t4:"+json.dumps(V5["t4"],ensure_ascii=False)+",\n  t11:"+json.dumps(V5["t11"],ensure_ascii=False)+"\n }\n")
 Vjs+="};\n"
 keys={str(v):{"1":d['a1'],"4":d['a4'],"11":d['a11'],"12":d['a12']} for v,d in VARS.items()}
+keys["5"]=A5
 KEY={v:{n:h(f"{SALT}|{v}|{n}|{a}") for n,a in dd.items()} for v,dd in keys.items()}
 Kjs="const KEY="+json.dumps(KEY,separators=(',',':'))+";\n"
 s=src.index("const V={"); e=src.index('const PIN=')
