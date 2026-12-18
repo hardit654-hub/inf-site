@@ -8,7 +8,7 @@ async function paneTrips(){
   const byGrade={},byProf={};
   T.forEach(t=>{byGrade[t.grade]=(byGrade[t.grade]||0)+1;byProf[t.profile||"later"]=(byProf[t.profile||"later"]||0)+1});
   const stats=[`всего <b>${T.length}</b>`]
-    .concat([5,6,7,8].map(g=>`${g} класс — <b>${byGrade[g]||0}</b>`))
+    .concat([3,4,5,6,7,8].map(g=>`${g} класс — <b>${byGrade[g]||0}</b>`))
     .concat(!T.length?[]:[`Естествознание — <b>${byProf.science||0}</b>`, `Поморский — <b>${byProf.pomory||0}</b>`]
       .concat(byProf.later?[`не выбрали — <b>${byProf.later}</b>`]:[]));
   const csvq=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"';

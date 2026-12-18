@@ -15,7 +15,7 @@ case 'trip_apply':
     $phone = trip_phone((string)arg('phone'));
     if ($phone === '') fail('Проверьте телефон: нужен российский номер, например +7 916 123-45-67');
     $grade = (int)arg('grade');
-    if ($grade < 5 || $grade > 8) fail('Выберите класс ученика: с 5 по 8');
+    if ($grade < 3 || $grade > 8) fail('Выберите класс ученика: с 3 по 8');
     $profile = trip_clean(arg('profile'), 16);
     if ($profile === '') $profile = 'later'; // профиль необязателен: решим вместе с родителями
     if (!in_array($profile, ['science', 'pomory', 'later'], true)) $profile = 'later';
