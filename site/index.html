@@ -177,7 +177,8 @@ const SITE = {
     items: [
       { title: "Контрольная № 1", tag: "задания 1, 4, 11, 12", text: "Графы, условие Фано, объём информации, исполнитель МТ. Два варианта, автопроверка после сдачи.", meta: ["2 варианта", "4 задания"], href: "kr1.html", icon: "test" },
       { title: "Контрольная № 2: кинематика", tag: "физика · движение по окружности", text: "Скорость и ускорение при движении по окружности: 5 задач на вариант. Проверка после сдачи, учитель собирает оценки по кодам работ.", meta: ["2 варианта", "5 задач"], href: "kr2.html", icon: "test" },
-      { title: "Контрольная № 3: пароли и информация", tag: "задания 1, 4, 11, 12", text: "Графы, условие Фано, объём информации (пароли: длина и мощность алфавита), исполнитель МТ. Четыре варианта, автопроверка после сдачи.", meta: ["4 варианта", "4 задания"], href: "kr3.html", icon: "test" },
+      { title: "Контрольная № 3: пароли и информация", tag: "задания 1, 4, 11, 12", text: "Графы, условие Фано, объём информации (пароли: длина и мощность алфавита), исполнитель МТ. Пять вариантов (пятый — на исправление), автопроверка после сдачи.", meta: ["5 вариантов", "4 задания"], href: "kr3.html", icon: "test" },
+      { title: "Контрольная № 4: циклы в Python", tag: "программирование · for и while", text: "Трассировка кода, перебор чисел по условию, количество и сумма, делители большого числа (до корня). Два варианта, автопроверка после сдачи, программу можно запустить прямо на странице.", meta: ["2 варианта", "4 задания"], href: "kr4.html", icon: "test" },
     ]
   }
 };
@@ -237,15 +238,15 @@ fetch("api/index.php?action=me",{credentials:"same-origin",cache:"no-store"}).th
     if(!m||!m.ok)return;
     const prog=(p&&p.progress)||{},by=(p&&p.coins_by)||{};
     const COIN='<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#f6c43a"/><circle cx="10" cy="10" r="5.6" fill="none" stroke="#c98a12" stroke-width="1.4"/></svg>';
-    const items=SITE.variants.items.filter(x=>!x.locked);
+    const lockedAll=SITE.variants.items.filter(x=>x.locked),items=SITE.variants.items.filter(x=>!x.locked);
     (m.materials||[]).forEach(c=>{const t=c.lessons.reduce((a,l)=>a+l.steps.filter(x=>x==="task").length,0);
-      const grp=c.series||(/^СтатГрад/.test(c.title)?"statgrad":"demo"),ex=((prog[c.key]||{}).data||{}).ex||{};
+      const grp=c.series||(/^СтатГрад/.test(c.title)?"statgrad":/^ЕГКР/.test(c.title)?"egkr":"demo"),ex=((prog[c.key]||{}).data||{}).ex||{};
       const res=c.lessons.map(l=>{const e=ex[l.num];return e&&e.fin&&typeof e.test==="number"?esc((c.lessons.length>1?l.title.replace(/^Основная волна /,"").replace(/^Вариант /,"Вар. ")+": ":"")+e.test+" б."):""}).filter(Boolean);
       if(by[c.key])res.push(COIN+by[c.key]);
-      items.push({title:c.title.replace(/^СтатГрад · /,""),tag:grp==="real"?"Реальный ЕГЭ · для учеников":grp==="statgrad"?"СтатГрад · для учеников":"Вариант · для учеников",
+      items.push({title:c.title.replace(/^СтатГрад · /,""),tag:grp==="real"?"Реальный ЕГЭ · для учеников":grp==="statgrad"?"СтатГрад · для учеников":grp==="egkr"?"ЕГКР · для учеников":"Вариант · для учеников",
         text:c.lessons.map(l=>l.title).join(", ")+". Таймер, баллы и перевод в тестовые, монетки за верные ответы.",meta:[c.lessons.length+" вар.",t+" задач"],res,
         href:c.url.replace(/^\.\.\//,"").replace(/^sg\//,"exam/"),icon:"variant",grp,year:c.year||null})});
-    SITE.variants.items=items;fromHash();
+    lockedAll.forEach(l=>{if(!items.some(x=>x.grp===l.grp))items.push(l)});SITE.variants.items=items;fromHash();
   }).catch(()=>{});
   if(j&&j.user){const s=document.querySelector("#login span");s.textContent=j.user.name.split(" ")[0];const l=document.getElementById("login");l.title="Личный кабинет · монеток: "+(j.coins||0);
     if(j.user.role==="student"){const c=document.createElement("b");c.className="lcoin";c.innerHTML='<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#f6c43a"/><circle cx="10" cy="10" r="5.6" fill="none" stroke="#c98a12" stroke-width="1.4"/></svg>'+(j.coins||0);l.appendChild(c)}}
