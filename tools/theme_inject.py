@@ -2,7 +2,7 @@
 Запуск из корня репозитория: python3 tools/theme_inject.py   (повторный запуск ничего не меняет).
 Тема хранится в localStorage "theme" — так же, как на главной, в курсах, кабинете и экзамене."""
 import re, sys
-FILES = ["site/kr1.html", "src/kr1/index.html", "site/kr2.html", "site/kr3.html", "src/kr3/index.html", "site/ege-demo-site/index.html"]
+FILES = ["site/kr1.html", "src/kr1/index.html", "site/kr2.html", "site/kr3.html", "src/kr3/index.html", "site/kr4.html", "src/kr4/index.html", "site/ege-demo-site/index.html"]
 MARK = "<!--theme-switch-->"
 EARLY = MARK + '<script>try{var t=localStorage.getItem("theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>'
 BODY = '''<style>

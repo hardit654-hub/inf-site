@@ -1,0 +1,436 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body><!--theme-switch--><script>try{var t=localStorage.getItem("theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<title>Контрольная работа № 4 по информатике: циклы</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one column "exam sheet" on squared notebook paper; variant tabs on top, task cards, submit bar at the end */
+:root{
+  --paper:#f3f6f9; --grid:#dde5ee; --sheet:#ffffff; --ink:#18263a; --muted:#5a6a80;
+  --line:#c9d4e1; --accent:#2346a8; --accent-soft:#e6ecfa; --ok:#1d7a46; --ok-soft:#e3f3ea; --bad:#b3261e; --bad-soft:#fbe7e5;
+  --f-body:"Golos Text",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#11161f; --grid:#1a2230; --sheet:#171e2a; --ink:#e4eaf3; --muted:#9aa8bc;
+  --line:#2c3748; --accent:#8fa9ff; --accent-soft:#1f2a47; --ok:#5fcf8f; --ok-soft:#173226; --bad:#ff8a80; --bad-soft:#3a1d1b; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#11161f; --grid:#1a2230; --sheet:#171e2a; --ink:#e4eaf3; --muted:#9aa8bc;
+  --line:#2c3748; --accent:#8fa9ff; --accent-soft:#1f2a47; --ok:#5fcf8f; --ok-soft:#173226; --bad:#ff8a80; --bad-soft:#3a1d1b; color-scheme:dark}
+*{box-sizing:border-box}
+body{
+  background:var(--paper);color:var(--ink);font:16px/1.55 var(--f-body);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:22px 22px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 48px;
+}
+.wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+header.top{display:flex;flex-direction:column;gap:6px}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+h1{font-size:clamp(24px,5vw,32px);line-height:1.15;margin:0;text-wrap:balance;font-weight:700}
+.sub{color:var(--muted);margin:0}
+.tabs{display:flex;gap:6px;background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:4px;align-self:flex-start}
+.tab{appearance:none;border:0;background:transparent;color:var(--muted);font:600 15px var(--f-body);padding:8px 16px;border-radius:7px;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--accent);color:var(--sheet)}
+.tab:disabled{cursor:not-allowed;opacity:.55}
+.tab:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:20px}
+.student{display:grid;grid-template-columns:1fr 140px;gap:12px}
+@media (max-width:520px){.student{grid-template-columns:1fr}}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);font-weight:500}
+input[type=text]{font:16px var(--f-body);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:7px;padding:9px 11px;width:100%;min-width:0}
+input[type=text]:disabled{opacity:.8}
+.task{display:flex;flex-direction:column;gap:12px}
+.task-head{display:flex;align-items:baseline;gap:10px}
+.num{font:600 13px var(--f-mono);color:var(--accent);background:var(--accent-soft);border-radius:6px;padding:2px 8px;white-space:nowrap}
+.task-head h2{font-size:15px;margin:0;color:var(--muted);font-weight:500}
+.task p{margin:0;max-width:68ch}
+.figure{display:flex;flex-wrap:wrap;gap:20px;align-items:center}
+.scroll{overflow-x:auto;max-width:100%}
+table.t{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}
+table.t td,table.t th{border:1px solid var(--muted);text-align:center;padding:4px 0;min-width:32px;height:30px}
+table.t th{font-weight:600;background:var(--accent-soft)}
+table.t td.x{background:var(--line)}
+table.t th.corner{background:transparent;border-top-color:transparent;border-left-color:transparent}
+textarea{font:15px/1.45 var(--f-body);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:7px;padding:9px 11px;width:100%;resize:vertical}
+textarea.codeta{font-family:var(--f-mono);font-size:14px;tab-size:4;white-space:pre;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+textarea:disabled{opacity:.85}
+.solve{display:flex;flex-direction:column;gap:10px}
+.runbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.runbar .btn{padding:8px 16px;font-size:15px}
+.runnote{font-size:13px;color:var(--muted)}
+pre.runout{margin:0;padding:10px 12px;background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:7px;font:14px/1.45 var(--f-mono);white-space:pre-wrap;word-break:break-word}
+pre.runout.err{border-left-color:var(--bad);color:var(--bad)}
+pre.codeblock{margin:0;padding:12px 14px;background:var(--paper);border:1px solid var(--line);border-radius:8px;font:15px/1.5 var(--f-mono);white-space:pre;overflow-x:auto;font-variant-ligatures:none}
+table.codes td{padding:4px 18px;font-family:var(--f-mono)}
+table.prog td,table.prog th{padding:4px 12px;font-family:var(--f-mono);white-space:nowrap}
+.graph{width:300px;max-width:100%;height:auto}
+.graph line{stroke:var(--ink);stroke-width:1.6}
+.graph circle{fill:var(--ink)}
+.graph text{fill:var(--ink);font:500 15px var(--f-body)}
+.mono{font-family:var(--f-mono);font-size:.95em}
+details.rules{border-left:3px solid var(--line);padding-left:12px}
+details.rules summary{cursor:pointer;color:var(--accent);font-weight:500}
+details.rules p{margin-top:8px;font-size:15px;color:var(--ink)}
+.answer{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-top:1px dashed var(--line);padding-top:12px}
+.answer label{font-weight:600}
+.answer input{width:150px;font:600 17px var(--f-mono);letter-spacing:.04em}
+.mark{font-weight:600;font-size:14px;border-radius:6px;padding:3px 10px}
+.mark.ok{color:var(--ok);background:var(--ok-soft)}
+.mark.bad{color:var(--bad);background:var(--bad-soft)}
+.actions{display:flex;flex-direction:column;gap:12px}
+.btn{appearance:none;border:0;border-radius:8px;font:600 16px var(--f-body);padding:12px 22px;cursor:pointer;align-self:flex-start}
+.btn.primary{background:var(--accent);color:var(--sheet)}
+.btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}
+.confirm{display:flex;flex-direction:column;gap:12px;background:var(--accent-soft);border-radius:10px;padding:16px}
+.confirm .row{display:flex;gap:10px;flex-wrap:wrap}
+.warn{color:var(--bad);font-size:14px;margin:0}
+.result{display:flex;flex-direction:column;gap:6px;border:2px solid var(--accent)}
+.result .score{font-size:40px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.result .meta{color:var(--muted);font-size:14px}
+.teacher{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--muted)}
+.teacher input{width:110px;font-size:14px;padding:6px 8px}
+.teacher button{font-size:13px;padding:7px 12px}
+footer{font-size:12px;color:var(--muted);text-align:center}
+.busybox{background:var(--sheet);border:1px solid var(--line);border-left:5px solid var(--bad);border-radius:10px;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.busybox p{margin:0}
+.busybox .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:4px}
+@media print{body{background:#fff}.tabs,.actions,.teacher{display:none}.card{break-inside:avoid}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <span class="eyebrow">Информатика · формат ЕГЭ</span>
+    <h1>Контрольная работа № 4: циклы в Python</h1>
+    <p class="sub">Решите задания и впишите ответ в поле под каждым. В заданиях 2–4 напишите программу и запустите её кнопкой «Запустить» — по ней же вы получите ответ.</p>
+  </header>
+
+  <div id="who" hidden></div>
+
+  <div class="tabs" role="tablist" aria-label="Вариант">
+    <button class="tab" role="tab" id="tab-1" data-v="1">Вариант 1</button>
+    <button class="tab" role="tab" id="tab-2" data-v="2">Вариант 2</button>
+  </div>
+
+  <section class="card student" aria-label="Ученик">
+    <label class="f">Фамилия и имя<input type="text" id="name" autocomplete="name" placeholder="Иванов Пётр"></label>
+    <label class="f">Класс<input type="text" id="cls" placeholder="11 «А»"></label>
+  </section>
+
+  <div id="tasks" style="display:flex;flex-direction:column;gap:18px"></div>
+
+  <section class="actions">
+    <div id="result" class="card result" hidden></div>
+    <button class="btn primary" id="submit">Сдать работу</button>
+    <div class="confirm" id="confirm" hidden>
+      <strong>Сдать работу?</strong>
+      <p id="confirmText" style="margin:0"></p>
+      <div class="row">
+        <button class="btn primary" id="yes">Да, сдать</button>
+        <button class="btn ghost" id="no">Вернуться к заданиям</button>
+      </div>
+    </div>
+    <p class="warn" id="err" hidden></p>
+    <div class="teacher" id="teacher" hidden>
+      <span>Для учителя:</span>
+      <input type="text" id="pin" inputmode="numeric" placeholder="код" aria-label="Код учителя">
+      <button class="btn ghost" id="reset">Очистить работу</button>
+      <span id="pinMsg"></span>
+    </div>
+  </section>
+  <footer>Контрольная работа № 4 · циклы for и while · Python</footer>
+</div>
+
+<script>
+const V={
+ "1": {
+  "code1": "a = 1\nn = 0\nwhile a < 200:\n    a = a * 3 + 1\n    n += 1\n    if n % 2 == 1:\n        print(a)\nprint(n, a)",
+  "t2": "Напишите программу, которая перебирает все целые числа от <b>37</b> до <b>412</b> (включая границы) и выводит на экран те из них, которые являются чётными, а в конце — сумму этих чётных чисел. В ответ запишите эту сумму.",
+  "t3": "Рассматривается множество целых чисел, принадлежащих числовому отрезку [1500; 9300], которые делятся на 7 и не делятся ни на 2, ни на 5. Найдите <b>количество</b> таких чисел. В ответ запишите одно число.",
+  "t4": "Напишите программу, которая находит количество делителей числа <b>80 313 433 200</b>. В ответ запишите одно число — количество делителей."
+ },
+ "2": {
+  "code1": "k = 0\nfor i in range(10, 0, -3):\n    if i % 2 == 0:\n        k += i\n    else:\n        k -= 1\n    print(i, k)\nprint(k)",
+  "t2": "Напишите программу, которая перебирает все целые числа от <b>120</b> до <b>560</b> (включая границы) и выводит на экран те из них, которые кратны 5 и при этом нечётны, а в конце — их количество. В ответ запишите это количество.",
+  "t3": "Рассматривается множество целых чисел, принадлежащих числовому отрезку [800; 6300], которые делятся на 4 и на 6 одновременно, но не делятся на 9. Найдите <b>сумму</b> таких чисел. В ответ запишите одно число.",
+  "t4": "Напишите программу, которая находит количество делителей числа <b>77 103 346 320</b>. В ответ запишите одно число — количество делителей."
+ }
+};
+const KEY={"1":{"1":"80fba223","2":"ce7e8e1c","3":"ee3d4dbf","4":"68abe388"},"2":{"1":"f40ba2c2","2":"2defd09a","3":"17184336","4":"e5eef656"}};
+const PIN="85bbad4a", SALT="inf-kr";
+const h=s=>{let x=0x811c9dc5;for(const c of s){x^=c.charCodeAt(0);x=Math.imul(x,0x01000193)>>>0}return x.toString(16)};
+
+function customHTML(v,d){
+  return `
+  <article class="card task" style="border-left:5px solid var(--accent)"><p style="margin:0"><b>Вариант 5 — на исправление оценки.</b> Решите все четыре задания. В ответ записывается целое число.</p></article>
+
+  <article class="card task">
+    <div class="task-head"><span class="num">Задание 1</span><h2>Граф и таблица расстояний</h2></div>
+    <p>На рисунке справа схема дорог <i>N</i>-ского района изображена в виде графа, в таблице содержатся сведения о длинах этих дорог (в километрах).</p>
+    <div class="figure" style="display:block;text-align:center"><img src="${d.img1}" alt="Таблица расстояний и схема дорог" style="max-width:100%;height:auto"></div>
+    <p>Так как таблицу и схему рисовали независимо друг от друга, нумерация населённых пунктов в таблице никак не связана с буквенными обозначениями на графе. ${d.t1}</p>
+    <p>В ответе запишите целое число – так, как оно указано в таблице.</p>
+    ${answerRow(v,1)}
+  </article>
+
+  <article class="card task">
+    <div class="task-head"><span class="num">Задание 4</span><h2>Условие Фано</h2></div>
+    <p>${d.t4}</p>
+    <p style="font-size:14px;color:var(--muted)"><i>Примечание.</i> Условие Фано означает, что никакое кодовое слово не является началом другого кодового слова. Это обеспечивает возможность однозначной расшифровки закодированных сообщений.</p>
+    ${answerRow(v,4)}
+  </article>
+
+  <article class="card task">
+    <div class="task-head"><span class="num">Задание 11</span><h2>Информационный объём</h2></div>
+    <p>${d.t11}</p>
+    <p><b>Решите это задание двумя способами:</b> вручную (на черновике) и с помощью программы на Python. В поле «Ответ» впишите число, в поле «Программа» — текст вашей программы. Запустить её можно прямо здесь, кнопкой «Запустить».</p>
+    ${answerRow(v,11)}
+    ${solveBlock(v)}
+  </article>
+
+  <article class="card task">
+    <div class="task-head"><span class="num">Задание 12</span><h2>Исполнитель МТ</h2></div>
+    ${MT_RULES}
+    <p>На ленте в соседних ячейках записана последовательность из 1000 символов, включающая только нули и единицы. Ячейки справа и слева от последовательности заполнены пустыми символами «λ». В начальный момент времени головка расположена в ближайшей ячейке справа от последовательности.</p>
+    <p>Программа работы исполнителя:</p>
+    <div class="scroll"><table class="t prog">
+    <tr><th class="corner"></th><th>λ</th><th>1</th><th>0</th></tr>
+    <tr><th>q<sub>0</sub></th><td>λ, L, q<sub>1</sub></td><td></td><td></td></tr>
+    <tr><th>q<sub>1</sub></th><td>λ, S, q<sub>1</sub></td><td>0, S, q<sub>1</sub></td><td>1, L, q<sub>1</sub></td></tr>
+    </table></div>
+    <p>После выполнения программы на ленте осталось ровно 343 нуля. Определите максимально возможное число нулей в исходной последовательности.</p>
+    ${answerRow(v,12)}
+  </article>`;
+}
+function tasksHTML(v){
+  const d=V[v];
+  return `
+  <article class="card task">
+    <div class="task-head"><span class="num">Задание 1</span><h2>Что выведет программа</h2></div>
+    <p>Выполните программу «вручную» (трассировкой). Что будет выведено на экран?</p>
+    <pre class="codeblock">${esc(d.code1)}</pre>
+    <p>В ответе запишите все выведенные числа через пробел в том порядке, в котором они выводятся (всё, что выводит программа, — одной строкой).</p>
+    ${answerRow(v,1,"wide")}
+  </article>
+
+  <article class="card task">
+    <div class="task-head"><span class="num">Задание 2</span><h2>Перебор чисел и вывод по условию</h2></div>
+    <p>${d.t2}</p>
+    ${answerRow(v,2)}
+    ${solveBlock(v,2)}
+  </article>
+
+  <article class="card task">
+    <div class="task-head"><span class="num">Задание 3</span><h2>Количество или сумма чисел</h2></div>
+    <p>${d.t3}</p>
+    ${answerRow(v,3)}
+    ${solveBlock(v,3)}
+  </article>
+
+  <article class="card task">
+    <div class="task-head"><span class="num">Задание 4</span><h2>Количество делителей большого числа</h2></div>
+    <p>${d.t4}</p>
+    <p style="font-size:14px;color:var(--muted)"><i>Подсказка.</i> Число большое: перебор всех чисел до него будет работать слишком долго. Делители удобно искать парами — достаточно перебирать <i>d</i> только до корня из числа.</p>
+    ${answerRow(v,4)}
+    ${solveBlock(v,4)}
+  </article>`;
+}
+function solveBlock(v,n){
+  return `<div class="solve"><label class="f" for="c${v}-${n}">Программа на Python<textarea id="c${v}-${n}" class="codeta" rows="9" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Напишите программу, которая находит ответ"></textarea></label>
+  <div class="runbar"><button class="btn ghost" type="button" id="run${v}-${n}">▶ Запустить</button><span class="runnote">Результат выполнения появится ниже</span></div>
+  <pre class="runout" id="out${v}-${n}" hidden></pre></div>`;
+}
+function answerRow(v,n,w){
+  return `<div class="answer"><label for="a${v}-${n}">Ответ:</label><input type="text" id="a${v}-${n}" data-n="${n}" ${w?'style="width:min(100%,340px)" ':''}autocomplete="off"><span class="mark" id="m${v}-${n}" hidden></span></div>`;
+}
+
+let SKP=null;
+function loadSkulpt(){
+  if(SKP)return SKP;
+  SKP=new Promise((res,rej)=>{
+    const a=document.createElement("script");a.src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt.min.js";
+    a.onload=()=>{const b=document.createElement("script");b.src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt-stdlib.js";b.onload=()=>res();b.onerror=()=>{SKP=null;rej(new Error("stdlib"))};document.head.appendChild(b)};
+    a.onerror=()=>{SKP=null;rej(new Error("skulpt"))};document.head.appendChild(a)});
+  return SKP;
+}
+async function runPython(code){
+  try{await loadSkulpt()}catch(e){return{ok:false,out:"",err:"Не удалось загрузить Python. Проверьте интернет и попробуйте ещё раз."}}
+  return new Promise(resolve=>{
+    let out="";
+    try{Sk.execLimit=10000;Sk.configure({output:t=>{out+=t},inputfun:()=>"",inputfunTakesPrompt:true,
+      read:p=>{const f=Sk.builtinFiles&&Sk.builtinFiles["files"][p];if(f===undefined)throw "Файл не найден: "+p;return f},__future__:Sk.python3})}
+    catch(e){return resolve({ok:false,out,err:"Python не загрузился"})}
+    Sk.misceval.asyncToPromise(()=>Sk.importMainWithBody("<stdin>",false,"from math import *\n"+code,true))
+      .then(()=>resolve({ok:true,out})).catch(e=>resolve({ok:false,out,err:(e&&e.toString?e.toString():String(e))}));
+  });
+}
+const NUMS=[1,2,3,4];
+const ST_KEY="inf-kr4-state",BAK_KEY="inf-kr4-backup";   // BAK_KEY — чужая работа, отложенная до «Начать заново» или «Вернуть»
+const MANUAL_KEY="inf-kr-manual";   // имя ученика на этом устройстве (его же пишет кабинет при входе)
+
+/* Чья это работа. Кабинет перед переходом пишет inf-uid (номер вошедшего ученика) и inf-name (номер и имя).
+   Работа сравнивается с тем, кто сейчас: не совпало — она не открывается.
+   Без кабинета сравниваем по имени, которое ученик вписывал в работу. */
+function sameName(a,b){const f=s=>String(s||"").trim().toLowerCase().replace(/ё/g,"е").replace(/\s+/g," ");return !!a&&!!b&&f(a)===f(b)}
+
+/* чей это браузер — запоминаем сразу: кабинет пишет inf-uid и inf-name, контрольная дублирует имя в inf-kr-manual.
+   Тогда и работа, сданная без кабинета, в следующий раз будет узнана как чужая. */
+let state={v:"1",name:"",cls:"",ans:{1:{},2:{}},done:null};
+try{const s=JSON.parse(localStorage.getItem(ST_KEY)||"null");if(s)state=Object.assign(state,s)}catch(e){}
+function save(){try{localStorage.setItem(ST_KEY,JSON.stringify(state))}catch(e){}}
+
+function loadOwner(){
+  let uid=null,name=null;
+  try{
+    const u=Number(localStorage.getItem("inf-uid"));if(u>0)uid=u;
+    const n=JSON.parse(localStorage.getItem("inf-name")||"null");
+    if(Array.isArray(n)&&n.length>1&&n[1]){name=String(n[1]);if(!uid&&n[0]>0)uid=Number(n[0])}
+  }catch(e){}
+  return{uid:uid?String(uid):null,name:name};
+}
+const OWNER=loadOwner();
+const manualName=()=>{try{return localStorage.getItem(MANUAL_KEY)||""}catch(e){return""}};
+try{if(OWNER.name)localStorage.setItem(MANUAL_KEY,OWNER.name)}catch(e){}
+
+/* Кто писал сохранённую работу: метка из кабинета, иначе вписанное имя */
+function workFilled(st){return !!(st.done||["1","2"].some(k=>Object.keys(st.ans&&st.ans[k]||{}).some(n=>((st.ans[k][n]||"")).trim())))}
+function workIsForeign(){
+  if(!workFilled(state))return false;                 // пустая работа — не чужая
+  if(OWNER.uid&&state.owner)return String(state.owner)!==OWNER.uid;
+  const me=OWNER.name||manualName();
+  if(!me)return false;                                // не знаем, кто вошёл — работу не отнимаем
+  if(!state.name)return false;                        // в работе нет имени — сверять не с чем
+  return !sameName(state.name,me);
+}
+
+let busy=false,backup=null;
+if(workIsForeign()){
+  busy=true;
+  try{localStorage.setItem(BAK_KEY,JSON.stringify(state));backup=JSON.parse(localStorage.getItem(BAK_KEY))}catch(e){}
+}
+function fresh(){return{v:"1",name:"",cls:"",ans:{1:{},2:{}},done:null,owner:OWNER.uid||""}}
+function showBusy(){const b=document.getElementById("who");if(!b)return;
+  b.hidden=!busy;if(!busy)return;
+  const nm=OWNER.name||localStorage.getItem(MANUAL_KEY)||"";
+  const foreign=backup&&backup.name&&!sameName(backup&&backup.name,nm)?"В этом браузере уже была работа другого ученика («"+esc(backup.name)+"»). ":"";
+  b.innerHTML=`<div class="busybox">
+    <p><b>Начать заново?</b></p>
+    <p class="sub" style="margin:0">${foreign}Ваша работа, открытая здесь раньше, сохранилась — её можно вернуть по фамилии и имени.</p>
+    <p class="row" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn primary" type="button" id="bnew">Начать заново</button>
+    <span style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input type="text" id="bwho" placeholder="Фамилия и имя" style="width:180px"> <button class="btn ghost" type="button" id="bback">Вернуть свою работу</button></span></p>
+    <p class="warn" id="bmsg" hidden></p></div>`;
+  document.getElementById("bnew").onclick=()=>{const v=fresh();localStorage.setItem(ST_KEY,JSON.stringify(v));localStorage.removeItem(BAK_KEY);backup=null;state=v;busy=false;location.reload()};
+  document.getElementById("bback").onclick=()=>{
+    const m=document.getElementById("bmsg"),n=document.getElementById("bwho").value.trim();
+    const workName=(backup||state||{}).name||"";
+    /* Вернуть можно только свою работу: имя должно совпасть с именем, под которым она писалась.
+       Если работа никому не подписана — годится любое вписанное имя. */
+    const ok=workName?sameName(workName,n):n.length>2;
+    if(!ok){m.textContent="Это не та работа: имя не совпадает. Впишите фамилию и имя так же, как в прошлой работе, или начните заново.";m.hidden=false;return}
+    const v=Object.assign({},backup||state,{owner:OWNER.uid||""});
+    localStorage.setItem(MANUAL_KEY,(workName||n).replace(/\s+/g," "));
+    localStorage.removeItem(BAK_KEY);localStorage.setItem(ST_KEY,JSON.stringify(v));location.reload()};
+}
+
+const $=id=>document.getElementById(id);
+function render(){
+  if(busy){showBusy();return}
+  document.getElementById("who").hidden=true;
+  const v=state.done?state.done.v:state.v;
+  document.querySelectorAll(".tab").forEach(t=>{t.setAttribute("aria-selected",t.dataset.v===v);t.disabled=!!state.done&&t.dataset.v!==v});
+  $("tasks").innerHTML=tasksHTML(v);
+  $("name").value=state.name;$("cls").value=state.cls;
+  NUMS.forEach(n=>{
+    const inp=$(`a${v}-${n}`);inp.value=state.ans[v][n]||"";
+    inp.addEventListener("input",()=>{state.ans[v][n]=inp.value.trim();save()});
+  });
+  [2,3,4].forEach(n=>{const ta=$("c"+v+"-"+n);ta.value=state.ans[v][n+"c"]||"";
+    ta.addEventListener("input",()=>{state.ans[v][n+"c"]=ta.value;save()});
+    ta.addEventListener("keydown",e=>{
+      const ins=t=>{if(!document.execCommand("insertText",false,t)){const s=ta.selectionStart;ta.setRangeText(t,s,ta.selectionEnd,"end");ta.dispatchEvent(new Event("input"))}};
+      if(e.key==="Tab"&&!e.shiftKey){e.preventDefault();ins("    ")}
+      else if(e.key==="Enter"&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&ta.selectionStart===ta.selectionEnd){
+        const s=ta.selectionStart,line=ta.value.slice(ta.value.lastIndexOf("\n",s-1)+1,s);
+        let ind=(line.match(/^[ \t]*/)||[""])[0];
+        if(/:\s*(#.*)?$/.test(line.replace(/#.*$/,m=>m)) && line.replace(/#.*$/,"").trimEnd().endsWith(":"))ind+="    ";
+        e.preventDefault();ins("\n"+ind)}
+    });
+    $("run"+v+"-"+n).addEventListener("click",async()=>{
+      const out=$("out"+v+"-"+n),btn=$("run"+v+"-"+n);out.hidden=false;out.className="runout";out.textContent="Выполняется…";btn.disabled=true;
+      const r=await runPython(ta.value);btn.disabled=false;
+      let t=r.out||"";
+      if(!r.ok){out.className="runout err";let m=String(r.err||"Ошибка").replace(/(?:on )?line (\d+)/g,(x,n)=>"(строка "+Math.max(1,n-1)+")");t+=(t&&!t.endsWith("\n")?"\n":"")+m}
+      else if(!t.trim())t="(программа ничего не вывела — используйте print)";
+      out.textContent=t});
+    $("run"+v+"-"+n).disabled=false;});
+  const locked=!!state.done;
+  document.querySelectorAll("input[type=text]:not(#pin),textarea").forEach(i=>i.disabled=locked);
+  $("submit").hidden=locked;$("confirm").hidden=true;$("err").hidden=true;
+  $("teacher").hidden=!locked;$("result").hidden=!locked;
+  if(locked){
+    const r=state.done;
+    NUMS.forEach(n=>{const m=$(`m${v}-${n}`);m.hidden=false;m.className="mark "+(r.marks[n]?"ok":"bad");m.textContent=r.marks[n]?"верно":"неверно"});
+    const ok=NUMS.filter(n=>r.marks[n]).length;
+    $("result").innerHTML=`<span class="eyebrow">Работа сдана</span>
+      <div class="score">${ok} из 4</div>
+      <div><b>${esc(state.name)}</b>${state.cls?", "+esc(state.cls):""} · вариант ${v}</div>
+      <div class="meta">Сдано ${r.at}. Покажите этот экран учителю. Ответы проверяются автоматически, программы — учитель.</div>`;
+  }
+}
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{
+  if(state.done)return; state.v=t.dataset.v; save(); history.replaceState(null,"","#v"+state.v); render();
+}));
+$("name").addEventListener("input",e=>{state.name=e.target.value;if(e.target.value.trim())localStorage.setItem(MANUAL_KEY,e.target.value.replace(/\s+/g," ").trim());save()});
+$("cls").addEventListener("input",e=>{state.cls=e.target.value;save()});
+$("submit").addEventListener("click",()=>{
+  if(!state.name.trim()){$("err").textContent="Впишите фамилию и имя в начале работы.";$("err").hidden=false;$("name").focus();return}
+  $("err").hidden=true;
+  const empty=NUMS.filter(n=>!(state.ans[state.v][n]||"").trim());
+  [2,3,4].forEach(n=>{if(!(state.ans[state.v][n+"c"]||"").trim())empty.push("программа к № "+n)});
+  $("confirmText").textContent=(empty.length?`Без ответа: задани${empty.length>1?"я":"е"} ${empty.join(", ")}. `:"Все ответы заполнены. ")+"После сдачи изменить ответы будет нельзя.";
+  $("confirm").hidden=false;$("submit").hidden=true;
+});
+$("no").addEventListener("click",()=>{$("confirm").hidden=true;$("submit").hidden=false});
+$("yes").addEventListener("click",()=>{
+  const v=state.v, marks={};
+  NUMS.forEach(n=>{const a=(state.ans[v][n]||"").replace(/\s+/g,"");marks[n]=!!a&&h(`${SALT}|${v}|${n}|${a}`)===KEY[v][n]});
+  const d=new Date();
+  state.owner=OWNER.uid||"";
+  if(state.name.trim())localStorage.setItem(MANUAL_KEY,state.name.replace(/\s+/g," ").trim());
+  state.done={v,marks,at:d.toLocaleDateString("ru-RU")+" в "+d.toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"})};
+  save();render();$("result").scrollIntoView({behavior:"smooth",block:"center"});
+});
+$("reset").addEventListener("click",()=>{
+  if(h(SALT+"|pin|"+$("pin").value.trim())!==PIN){$("pinMsg").textContent="Неверный код";return}
+  $("pin").dataset.v=state.v;
+  state=fresh();state.v=$("pin").dataset.v||state.v;save();$("pin").value="";$("pinMsg").textContent="Новая работа готова к вводу.";render();
+});
+function fromHash(){const m=location.hash.match(/^#v([1-2])$/);if(m&&!state.done){state.v=m[1];save()}render()}
+window.addEventListener("hashchange",fromHash);
+fromHash();
+</script>
+
+<style>
+.thb{position:fixed;top:max(12px,env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));z-index:60;width:40px;height:40px;border-radius:10px;border:1px solid #c9d4e1;background:#fff;color:#18263a;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;box-shadow:0 1px 4px #0002}
+.thb svg{width:20px;height:20px}
+:root[data-theme="dark"] .thb{background:#1f2937;color:#e4eaf3;border-color:#3a4658}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .thb{background:#1f2937;color:#e4eaf3;border-color:#3a4658}}
+.thb:focus-visible{outline:2px solid #5b84ff;outline-offset:2px}
+@media print{.thb{display:none}}
+</style>
+<button class="thb" id="thb" type="button" aria-label="Переключить тему"></button>
+<script>
+(function(){
+  var b=document.getElementById("thb"),root=document.documentElement;
+  var SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>';
+  var MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
+  function isDark(){return root.dataset.theme?root.dataset.theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches}
+  function paint(){var d=isDark();b.innerHTML=d?SUN:MOON;b.title=d?"Светлая тема":"Тёмная тема"}
+  b.onclick=function(){var t=isDark()?"light":"dark";root.dataset.theme=t;try{localStorage.setItem("theme",t)}catch(e){}paint()};
+  paint();
+})();
+</script>
+<!--theme-switch-->
+</body></html>
