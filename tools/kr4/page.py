@@ -137,6 +137,45 @@ assert blk.endswith('disabled=false;}')
 blk = blk[:-1] + '});'
 src = src[:a] + blk + src[e:]
 
+
+# ---------- редактор кода в стиле PyCharm (берём готовый из src/engine.html) ----------
+eng = open('src/engine.html', encoding='utf-8').read()
+c0 = eng.index('.idew{margin:10px 0}')
+c1 = eng.index('@media (max-width:640px){.idebar .idehint{display:none}}') + len('@media (max-width:640px){.idebar .idehint{display:none}}')
+ide_css = eng[c0:c1]
+ide_css = (ide_css.replace('var(--line-strong)', 'var(--line)').replace('var(--green-soft)', 'var(--accent-soft)')
+           .replace('var(--code-bg)', 'var(--sheet)'))
+ide_css = ('.ide{--kw:#7c3aed;--str:#0f7b5f;--com:#8a94a6;--num:#b45309;--warn:#c27c0e}\n'
+           ':root[data-theme="dark"] .ide{--kw:#c4a5ff;--str:#6fdcb6;--com:#6f7b8f;--num:#f5b26b;--warn:#f0b354}\n'
+           '@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ide{--kw:#c4a5ff;--str:#6fdcb6;--com:#6f7b8f;--num:#f5b26b;--warn:#f0b354}}\n'
+           '.idew{margin:0}\n.ide .istk textarea.code-ed{font-feature-settings:"liga" 0,"calt" 0;outline:none}\n') + ide_css
+rep('pre.codeblock{', ide_css + '\npre.codeblock{')
+
+j0 = eng.index('const PY_KW=')
+j1 = eng.index('\nfunction codeHTML(')
+ide_js = eng[j0:j1]
+def r2(a, b):
+    global ide_js
+    assert ide_js.count(a) == 1, a[:60]
+    ide_js = ide_js.replace(a, b)
+r2('function ideInit(ta,s,x,run){', 'function ideInit(ta,W,run){')
+r2('const ide=$("ide"),gin=$("gin"),hlc=$("hlc"),curl=$("curl"),pos=$("idepos");',
+   'const Q=c=>W.querySelector(c),ide=Q(".ide"),gin=Q(".gin"),hlc=Q(".hlc"),curl=Q(".curl"),pos=Q(".idepos");')
+r2('$("gut").onmousedown=', 'Q(".gut").onmousedown=')
+r2('ta.addEventListener("input",()=>{x.v=ta.value;x.last=null;save();paint()});', 'ta.addEventListener("input",()=>{paint()});')
+assert '$(' not in ide_js, [m for m in re.findall(r'.{20}\$\(.{20}', ide_js)]
+HINT = '<span class="idehint">${/Mac|iPhone|iPad/.test(navigator.platform||"")?"⌘":"Ctrl"}+Enter — запустить · ${/Mac|iPhone|iPad/.test(navigator.platform||"")?"⌘":"Ctrl"}+/ — комментарий · ${/Mac|iPhone|iPad/.test(navigator.platform||"")?"⌘":"Ctrl"}+D — копия строки · Tab / Shift+Tab — отступ</span>'
+rep('function solveBlock(v,n){', ide_js + '\nfunction solveBlock(v,n){')
+old_ta = '<label class="f" for="c${v}-${n}">Программа на Python<textarea id="c${v}-${n}" class="codeta" rows="9" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Напишите программу, которая находит ответ"></textarea></label>'
+new_ta = ('<div class="f"><label for="c${v}-${n}">Программа на Python</label><div class="codewrap idew" data-ide><div class="ide"><div class="gut" aria-hidden="true"><div class="gin"></div></div>'
+          '<div class="istk"><div class="curl"></div><pre class="hl" aria-hidden="true"><code class="hlc"></code></pre>'
+          '<textarea id="c${v}-${n}" class="code-ed codeta" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Напишите программу, которая находит ответ"></textarea></div></div>'
+          '<div class="idebar"><span class="idepos">Стр. 1, ст. 1</span>' + HINT + '</div></div></div>')
+rep(old_ta, new_ta)
+# обработчики: убираем старые keydown (Tab/Enter) — теперь всё делает ideInit
+a = src.index('    ta.addEventListener("keydown",e=>{'); b = src.index('    $("run"+v+"-"+n).addEventListener("click"')
+src = src[:a] + '    ideInit(ta,ta.closest("[data-ide]"),()=>$("run"+v+"-"+n).click());\n' + src[b:]
+
 os.makedirs('src/kr4', exist_ok=True)
 open('site/kr4.html', 'w', encoding='utf-8').write(src)
 open('src/kr4/index.html', 'w', encoding='utf-8').write(src)
