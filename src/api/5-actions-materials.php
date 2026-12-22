@@ -23,8 +23,14 @@ case 'mfile':
     $m = valid_mid($_GET['m'] ?? '');
     $f = (string)($_GET['f'] ?? '');
     if (!valid_mname($f)) fail('Неверное имя файла', 400);
-    $parts = q('SELECT part FROM inf_mfiles WHERE mid = ? AND name = ? ORDER BY part', [$m, $f])->fetchAll();
+    $parts = q('SELECT part, LENGTH(data) AS n FROM inf_mfiles WHERE mid = ? AND name = ? ORDER BY part', [$m, $f])->fetchAll();
     if (!$parts) fail('Файл не найден', 404);
+    // ETag по числу кусков и размеру: повторное открытие без загрузки (304), клиенту сразу известен размер
+    $total = 0; foreach ($parts as $p) $total += (int)$p['n'];
+    $etag = '"' . substr(md5($m . '|' . $f . '|' . count($parts) . '|' . $total), 0, 20) . '"';
+    header('ETag: ' . $etag);
+    if (($_SERVER['HTTP_IF_NONE_MATCH'] ?? '') === $etag) { header('Cache-Control: private, max-age=86400'); http_response_code(304); exit; }
+    header('Content-Length: ' . $total);
     $ext = strtolower(pathinfo($f, PATHINFO_EXTENSION));
     $types = ['png' => 'image/png', 'jpg' => 'image/jpeg', 'txt' => 'text/plain; charset=utf-8', 'ods' => 'application/vnd.oasis.opendocument.spreadsheet',
               'xlsx' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'xls' => 'application/vnd.ms-excel', 'csv' => 'text/csv',
